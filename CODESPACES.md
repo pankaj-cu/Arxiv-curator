@@ -2,6 +2,8 @@
 
 This adaptation replaces Ollama with Gemini while keeping Airflow, Docling, PostgreSQL, OpenSearch and Dashboards, Redis, the entire local Langfuse stack, Gradio, Telegram, and Jupyter available together.
 
+For a fresh clone on any desktop or Codespace, start with [RUN_GUIDE.md](RUN_GUIDE.md). This page adds Codespace-specific operating details.
+
 ## Credentials
 
 Edit `.env` in this directory. Never paste keys into chat, commit `.env`, or print `docker compose config` without `--quiet` (it expands secrets).

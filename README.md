@@ -1,4 +1,4 @@
-> **New to this repo?** Begin with [LEARNING_PATH.md](LEARNING_PATH.md). For the running Codespaces/Gemini version, follow [CODESPACES.md](CODESPACES.md) for startup, credentials, and ports. The course documentation below describes the original Ollama implementation.
+> **New to this repo?** Follow [RUN_GUIDE.md](RUN_GUIDE.md) to start this Gemini version after cloning, then use [LEARNING_PATH.md](LEARNING_PATH.md) to explore it. [CODESPACES.md](CODESPACES.md) covers Codespace-specific details. The course documentation below describes the original Ollama implementation.
 
 # The Mother of AI Project
 ## Phase 1 RAG Systems: arXiv Paper Curator
@@ -76,34 +76,7 @@ By the end of this course, you'll have your own AI research assistant and the de
 
 ## 🚀 Quick Start
 
-### **📋 Prerequisites**
-- **Docker Desktop** (with Docker Compose)  
-- **Python 3.12+**
-- **UV Package Manager** ([Install Guide](https://docs.astral.sh/uv/getting-started/installation/))
-- **8GB+ RAM** and **20GB+ free disk space**
-
-### **⚡ Get Started**
-
-```bash
-# 1. Clone and setup
-git clone <repository-url>
-cd arxiv-paper-curator
-
-# 2. Configure environment (IMPORTANT!)
-cp .env.example .env
-# The .env file contains all necessary configuration for OpenSearch, 
-# arXiv API, and service connections. Defaults work out of the box.
-# You need to add Jina embeddings free api key and langfuse keys (check the blogs)
-
-# 3. Install dependencies
-uv sync
-
-# 4. Start all services
-docker compose up --build -d
-
-# 5. Verify everything works
-curl http://localhost:8000/api/v1/health
-```
+For the version in this repository, follow the complete [run guide](RUN_GUIDE.md). It covers Docker prerequisites, Gemini and Jina keys, the first Airflow ingestion run, URLs, and restarts. The original course's Ollama commands and weekly releases below are reference material, not this version's startup procedure.
 
 ### **📚 Weekly Learning Path**
 
