@@ -1,0 +1,647 @@
+services:
+  api:
+    build: .
+    container_name: rag-api
+    ports:
+    - 8000:8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      opensearch:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/live')
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    env_file:
+    - .env
+    environment:
+      OPENSEARCH_HOST: http://opensearch:9200
+      OPENSEARCH__HOST: http://opensearch:9200
+      POSTGRES_DATABASE_URL: postgresql+psycopg2://rag_user:rag_password@postgres:5432/rag_db
+      LANGFUSE_HOST: http://langfuse-web:3000
+      LANGFUSE_DEBUG: 'false'
+      REDIS__HOST: redis
+      TELEGRAM__ENABLED: 'false'
+    networks:
+    - rag-network
+    logging: &id001
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    restart: unless-stopped
+    image: arxiv-app:local
+    command:
+    - uvicorn
+    - src.main:app
+    - --host
+    - 0.0.0.0
+    - --port
+    - '8000'
+    - --workers
+    - ${API_WORKERS:-2}
+    mem_limit: 1800m
+    dns: &id002
+    - ${CONTAINER_DNS:-1.1.1.1}
+    - 8.8.8.8
+    volumes:
+    - ./src:/app/src:ro
+  redis:
+    image: redis:7-alpine
+    container_name: rag-redis
+    ports:
+    - 6379:6379
+    volumes:
+    - redis_data:/data
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test:
+      - CMD
+      - redis-cli
+      - ping
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+    - rag-network
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    mem_limit: 350m
+    dns:
+    - ${CONTAINER_DNS:-1.1.1.1}
+    - 8.8.8.8
+  opensearch:
+    image: opensearchproject/opensearch:2.19.0
+    container_name: rag-opensearch
+    environment:
+      discovery.type: single-node
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+      DISABLE_SECURITY_PLUGIN: 'true'
+      bootstrap.memory_lock: 'true'
+      DISABLE_INSTALL_DEMO_CONFIG: 'true'
+    ports:
+    - 9200:9200
+    - 9600:9600
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    volumes:
+    - opensearch_data:/usr/share/opensearch/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -f http://localhost:9200/_cluster/health || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+    - rag-network
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    mem_limit: 1600m
+    dns:
+    - ${CONTAINER_DNS:-1.1.1.1}
+    - 8.8.8.8
+  opensearch-dashboards:
+    image: opensearchproject/opensearch-dashboards:2.19.0
+    container_name: rag-dashboards
+    ports:
+    - 5601:5601
+    environment:
+      OPENSEARCH_HOSTS: http://opensearch:9200
+      DISABLE_SECURITY_DASHBOARDS_PLUGIN: 'true'
+    depends_on:
+    - opensearch
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -f http://localhost:5601/api/status || exit 1
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+    - rag-network
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    restart: unless-stopped
+    mem_limit: 800m
+    dns:
+    - ${CONTAINER_DNS:-1.1.1.1}
+    - 8.8.8.8
+  airflow:
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
+    container_name: rag-airflow
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+    - .env
+    environment:
+      AIRFLOW_HOME: /opt/airflow
+      PYTHONPATH: /opt/airflow
+      POSTGRES_DATABASE_URL: postgresql+psycopg2://rag_user:rag_password@postgres:5432/rag_db
+      OPENSEARCH_HOST: http://opensearch:9200
+      OPENSEARCH__HOST: http://opensearch:9200
+      REDIS__HOST: redis
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://rag_user:rag_password@postgres:5432/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__PARALLELISM: ${AIRFLOW_PARALLELISM:-2}
+      AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: '2'
+      AIRFLOW__WEBSERVER__WORKERS: '1'
+      AIRFLOW__SCHEDULER__PARSING_PROCESSES: '1'
+      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY}
+      AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY}
+      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD}
+      ARXIV__PDF_CACHE_DIR: /opt/airflow/data/arxiv_pdfs
+      ARXIV__MAX_RESULTS: ${ARXIV__MAX_RESULTS:-5}
+      OMP_NUM_THREADS: '2'
+    volumes:
+    - airflow_logs:/opt/airflow/logs
+    - docling_models:/opt/airflow/models
+    - paper_data:/opt/airflow/data
+    - ./src:/opt/airflow/src:ro
+    - ./airflow/dags:/opt/airflow/dags:ro
+    ports:
+    - 8080:8080
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import json,urllib.request; d=json.load(urllib.request.urlopen('http://localhost:8080/health'));
+        assert d['scheduler']['status']=='healthy'
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+    networks:
+    - rag-network
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    restart: unless-stopped
+    image: arxiv-ingestion:local
+    mem_limit: 4g
+    dns:
+    - ${CONTAINER_DNS:-1.1.1.1}
+    - 8.8.8.8
+  postgres:
+    image: postgres:17-alpine
+    container_name: rag-postgres
+    environment:
+      POSTGRES_DB: rag_db
+      POSTGRES_USER: rag_user
+      POSTGRES_PASSWORD: rag_password
+      POSTGRES_HOST_AUTH_METHOD: password
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+    - 5432:5432
+    volumes:
+    - postgres_data:/var/lib/postgresql/data
+    - ./docker/init-databases.sql:/docker-entrypoint-initdb.d/airflow.sql:ro
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U rag_user -d rag_db
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+    - rag-network
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    mem_limit: 400m
+    dns:
+    - ${CONTAINER_DNS:-1.1.1.1}
+    - 8.8.8.8
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8-alpine
+    container_name: rag-clickhouse
+    environment:
+      CLICKHOUSE_DB: langfuse
+      CLICKHOUSE_USER: langfuse
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: '1'
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+    volumes:
+    - clickhouse_data:/var/lib/clickhouse
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - clickhouse-client --user langfuse --password "$$CLICKHOUSE_PASSWORD" --query
+        "SELECT 1"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+    networks:
+    - rag-network
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    mem_limit: 1500m
+    dns:
+    - ${CONTAINER_DNS:-1.1.1.1}
+    - 8.8.8.8
+  langfuse-worker:
+    image: docker.io/langfuse/langfuse-worker:3
+    container_name: rag-langfuse-worker
+    restart: unless-stopped
+    depends_on:
+      langfuse-postgres:
+        condition: service_healthy
+      langfuse-minio:
+        condition: service_healthy
+      langfuse-redis:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+    ports:
+    - 3030:3030
+    environment:
+      NEXTAUTH_URL: ${LANGFUSE_PUBLIC_URL:-http://localhost:3001}
+      DATABASE_URL: postgresql://langfuse:langfuse@langfuse-postgres:5432/langfuse
+      SALT: ${LANGFUSE_SALT}
+      ENCRYPTION_KEY: ${LANGFUSE_ENCRYPTION_KEY}
+      TELEMETRY_ENABLED: 'false'
+      LANGFUSE_ENABLE_EXPERIMENTAL_FEATURES: 'true'
+      CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_USER: langfuse
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+      CLICKHOUSE_CLUSTER_ENABLED: 'false'
+      LANGFUSE_USE_AZURE_BLOB: 'false'
+      LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
+      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: ${LANGFUSE_MINIO_ACCESS_KEY}
+      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_MINIO_SECRET_KEY}
+      LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://langfuse-minio:9000
+      LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: 'true'
+      LANGFUSE_S3_EVENT_UPLOAD_PREFIX: events/
+      LANGFUSE_S3_MEDIA_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_MEDIA_UPLOAD_REGION: auto
+      LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: ${LANGFUSE_MINIO_ACCESS_KEY}
+      LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_MINIO_SECRET_KEY}
+      LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://langfuse-minio:9000
+      LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE: 'true'
+      LANGFUSE_S3_MEDIA_UPLOAD_PREFIX: media/
+      REDIS_HOST: langfuse-redis
+      REDIS_PORT: 6379
+      REDIS_AUTH: ${LANGFUSE_REDIS_PASSWORD}
+      REDIS_TLS_ENABLED: 'false'
+      NODE_OPTIONS: --max-old-space-size=1024
+    networks:
+    - rag-network
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    mem_limit: 1500m
+    dns:
+    - ${CONTAINER_DNS:-1.1.1.1}
+    - 8.8.8.8
+  langfuse-web:
+    image: docker.io/langfuse/langfuse:3
+    container_name: rag-langfuse-web
+    restart: unless-stopped
+    depends_on:
+      langfuse-postgres:
+        condition: service_healthy
+      langfuse-minio:
+        condition: service_healthy
+      langfuse-redis:
+        condition: service_healthy
+      clickhouse:
+        condition: service_healthy
+    ports:
+    - 3001:3000
+    environment:
+      NEXTAUTH_URL: ${LANGFUSE_PUBLIC_URL:-http://localhost:3001}
+      NEXTAUTH_SECRET: ${LANGFUSE_NEXTAUTH_SECRET}
+      DATABASE_URL: postgresql://langfuse:langfuse@langfuse-postgres:5432/langfuse
+      SALT: ${LANGFUSE_SALT}
+      ENCRYPTION_KEY: ${LANGFUSE_ENCRYPTION_KEY}
+      TELEMETRY_ENABLED: 'false'
+      LANGFUSE_ENABLE_EXPERIMENTAL_FEATURES: 'true'
+      CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_USER: langfuse
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+      CLICKHOUSE_CLUSTER_ENABLED: 'false'
+      LANGFUSE_USE_AZURE_BLOB: 'false'
+      LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
+      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: ${LANGFUSE_MINIO_ACCESS_KEY}
+      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_MINIO_SECRET_KEY}
+      LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://langfuse-minio:9000
+      LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: 'true'
+      LANGFUSE_S3_EVENT_UPLOAD_PREFIX: events/
+      LANGFUSE_S3_MEDIA_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_MEDIA_UPLOAD_REGION: auto
+      LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: ${LANGFUSE_MINIO_ACCESS_KEY}
+      LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_MINIO_SECRET_KEY}
+      LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://langfuse-minio:9000
+      LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE: 'true'
+      LANGFUSE_S3_MEDIA_UPLOAD_PREFIX: media/
+      REDIS_HOST: langfuse-redis
+      REDIS_PORT: 6379
+      REDIS_AUTH: ${LANGFUSE_REDIS_PASSWORD}
+      REDIS_TLS_ENABLED: 'false'
+      LANGFUSE_INIT_ORG_ID: default-org
+      LANGFUSE_INIT_ORG_NAME: RAG Organization
+      LANGFUSE_INIT_PROJECT_NAME: Agentic RAG
+      LANGFUSE_INIT_USER_EMAIL: ${LANGFUSE_ADMIN_EMAIL}
+      LANGFUSE_INIT_USER_NAME: Admin User
+      LANGFUSE_INIT_USER_PASSWORD: ${LANGFUSE_ADMIN_PASSWORD}
+      NODE_OPTIONS: --max-old-space-size=1024
+      LANGFUSE_INIT_PROJECT_ID: arxiv-curator
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY}
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: ${LANGFUSE_SECRET_KEY}
+      LANGFUSE_INIT_PROJECT_RETENTION: '7'
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - fetch('http://' + process.env.HOSTNAME + ':3000/api/public/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+    - rag-network
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    mem_limit: 1500m
+    dns:
+    - ${CONTAINER_DNS:-1.1.1.1}
+    - 8.8.8.8
+  langfuse-postgres:
+    image: postgres:17-alpine
+    container_name: rag-langfuse-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: langfuse
+      POSTGRES_PASSWORD: langfuse
+      POSTGRES_DB: langfuse
+      POSTGRES_HOST_AUTH_METHOD: password
+      TZ: UTC
+      PGTZ: UTC
+    ports:
+    - 5433:5432
+    volumes:
+    - langfuse_v3_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U langfuse -d langfuse
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+    networks:
+    - rag-network
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    mem_limit: 400m
+    dns:
+    - ${CONTAINER_DNS:-1.1.1.1}
+    - 8.8.8.8
+  langfuse-redis:
+    image: redis:7-alpine
+    container_name: rag-langfuse-redis
+    restart: unless-stopped
+    command:
+    - sh
+    - -c
+    - exec redis-server --requirepass "$$REDIS_PASSWORD" --maxmemory 192mb --maxmemory-policy
+      noeviction
+    ports:
+    - 6380:6379
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping
+      interval: 3s
+      timeout: 10s
+      retries: 10
+    networks:
+    - rag-network
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    environment:
+      REDIS_PASSWORD: ${LANGFUSE_REDIS_PASSWORD}
+    mem_limit: 250m
+    dns:
+    - ${CONTAINER_DNS:-1.1.1.1}
+    - 8.8.8.8
+  langfuse-minio:
+    image: cgr.dev/chainguard/minio
+    container_name: rag-langfuse-minio
+    restart: unless-stopped
+    entrypoint: sh
+    command: -c 'mkdir -p /data/langfuse && minio server --address ":9000" --console-address
+      ":9001" /data'
+    environment:
+      MINIO_ROOT_USER: ${LANGFUSE_MINIO_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${LANGFUSE_MINIO_SECRET_KEY}
+    ports:
+    - 9090:9000
+    - 9091:9001
+    volumes:
+    - langfuse_v3_minio_data:/data
+    healthcheck:
+      test:
+      - CMD
+      - mc
+      - ready
+      - local
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    networks:
+    - rag-network
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+    mem_limit: 500m
+    dns:
+    - ${CONTAINER_DNS:-1.1.1.1}
+    - 8.8.8.8
+  gradio:
+    image: arxiv-app:local
+    command:
+    - python
+    - gradio_launcher.py
+    env_file:
+    - .env
+    environment:
+      API_BASE_URL: http://api:8000/api/v1
+    ports:
+    - 7861:7861
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+    - rag-network
+    restart: unless-stopped
+    logging: *id001
+    mem_limit: 700m
+    dns:
+    - ${CONTAINER_DNS:-1.1.1.1}
+    - 8.8.8.8
+    volumes:
+    - ./src:/app/src:ro
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://localhost:7861/')
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+  telegram:
+    image: arxiv-app:local
+    command:
+    - python
+    - -m
+    - src.services.telegram.runner
+    env_file:
+    - .env
+    environment:
+      API_BASE_URL: http://api:8000/api/v1
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+    - rag-network
+    restart: unless-stopped
+    logging: *id001
+    mem_limit: 300m
+    dns:
+    - ${CONTAINER_DNS:-1.1.1.1}
+    - 8.8.8.8
+    volumes:
+    - ./src:/app/src:ro
+  notebooks:
+    image: arxiv-ingestion:local
+    command:
+    - jupyter
+    - lab
+    - --ip=0.0.0.0
+    - --port=8888
+    - --no-browser
+    - --ServerApp.root_dir=/notebooks
+    env_file:
+    - .env
+    environment:
+      AIRFLOW_HOME: /opt/airflow
+      PYTHONPATH: /opt/airflow
+      POSTGRES_DATABASE_URL: postgresql+psycopg2://rag_user:rag_password@postgres:5432/rag_db
+      OPENSEARCH_HOST: http://opensearch:9200
+      OPENSEARCH__HOST: http://opensearch:9200
+      REDIS__HOST: redis
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://rag_user:rag_password@postgres:5432/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__PARALLELISM: ${AIRFLOW_PARALLELISM:-2}
+      AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: '2'
+      AIRFLOW__WEBSERVER__WORKERS: '1'
+      AIRFLOW__SCHEDULER__PARSING_PROCESSES: '1'
+      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY}
+      AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY}
+      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD}
+      ARXIV__PDF_CACHE_DIR: /opt/airflow/data/arxiv_pdfs
+      ARXIV__MAX_RESULTS: ${ARXIV__MAX_RESULTS:-5}
+      OMP_NUM_THREADS: '2'
+      API_BASE_URL: http://api:8000/api/v1
+    volumes:
+    - ./notebooks:/notebooks
+    - ./src:/opt/airflow/src:ro
+    - docling_models:/opt/airflow/models
+    - paper_data:/opt/airflow/data
+    ports:
+    - 8888:8888
+    networks:
+    - rag-network
+    dns: *id002
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 700m
+    restart: unless-stopped
+    logging: *id001
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://localhost:8888/lab')
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+volumes:
+  postgres_data: null
+  opensearch_data: null
+  airflow_logs: null
+  clickhouse_data: null
+  redis_data: null
+  langfuse_v3_postgres_data: null
+  langfuse_v3_minio_data: null
+  docling_models: null
+  paper_data: null
+networks:
+  rag-network:
+    driver: bridge
