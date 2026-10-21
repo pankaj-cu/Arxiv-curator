@@ -38,6 +38,18 @@ Passwords for Airflow and Langfuse are in your local `.env`; keep that file priv
 
 Now you have seen the output, the API call, the data pipeline, and the trace. Only then open [the full-stack experiment notebook](notebooks/fullstack_codespaces.ipynb). Run one cell at a time and predict what you expect before looking at the output.
 
+## Other places to look
+
+The four stops above are the quickest tour, not the full list of interfaces. After a successful ingestion run, these show you more of the system:
+
+| Open from the Codespaces Ports panel | What to inspect |
+| --- | --- |
+| **OpenSearch Dashboards, port 5601** | Open **Dev Tools** and run `GET _cat/indices?v` to see the search indexes. The paper index contains searchable passages created by the Airflow indexing task. |
+| **JupyterLab, port 8888** | Use the `JUPYTER_TOKEN` from `.env` and open `notebooks/fullstack_codespaces.ipynb`. Its cells compare keyword and hybrid search, call the answering API, and explore concurrent requests. |
+| **MinIO console, port 9091** | Inspect object storage used by Langfuse. Its login values are `LANGFUSE_MINIO_ACCESS_KEY` and `LANGFUSE_MINIO_SECRET_KEY` in `.env`. This is optional for the first lessons. |
+
+OpenSearch itself also exposes an HTTP API on **port 9200**; Dashboards is the visual interface for it. PostgreSQL, Redis, and ClickHouse run behind the scenes and have no separate web page in this stack. Telegram is a bot in the Telegram app when enabled, not a browser page. Keep all forwarded ports private.
+
 ## Learn the code in the order data flows
 
 | Stage | Question to answer | Start with |
