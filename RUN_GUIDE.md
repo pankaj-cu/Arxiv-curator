@@ -56,7 +56,7 @@ This file is machine-specific. A fresh clone on another desktop needs its own `.
 ./scripts/start.sh
 ```
 
-The script builds the API image and the CPU-only Airflow/Docling image one after the other, then starts the services together. The first build downloads several images and dependencies. The first PDF parsing run later downloads Docling models, so allow time and disk space for both steps. A Codespace-specific network repair runs only when its Docker bridge needs it; on a normal desktop it normally does nothing.
+The script builds missing API and CPU-only Airflow/Docling images one after the other, then starts the services together. Later runs reuse those images. Pass `--build` to the script if you change Dockerfiles or dependencies and need new images. The first build downloads several images and dependencies. The first PDF parsing run later downloads Docling models, so allow time and disk space for both steps. A Codespace-specific network repair runs only when its Docker bridge needs it; on a normal desktop it normally does nothing.
 
 Check the result without printing your secrets:
 

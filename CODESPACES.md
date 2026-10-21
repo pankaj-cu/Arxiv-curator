@@ -28,7 +28,7 @@ docker stats --no-stream
 df -h .
 ```
 
-Images build sequentially to reduce temporary disk pressure; all services then run concurrently. Source is mounted read-only into application containers, so code edits need a service restart, not an image rebuild. Dependencies require rebuilding. Persisted data is in named volumes.
+Missing images build sequentially to reduce temporary disk pressure; existing images are reused on restarts. All services then run concurrently. Source is mounted read-only into application containers, so code edits need a service restart, not an image rebuild. After dependency or Dockerfile changes, run `./scripts/start.sh --build`. Persisted data is in named volumes.
 
 Forward these ports in the Codespaces Ports panel:
 

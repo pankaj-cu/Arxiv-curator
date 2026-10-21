@@ -8,9 +8,10 @@ if ! command -v iptables-legacy >/dev/null || [[ "$(sudo -n iptables-legacy -S F
   exit 0
 fi
 
-container_id="$(docker compose ps -q postgres)"
+container_id="$(docker compose ps -aq postgres)"
 [[ -n "$container_id" ]] || { echo 'Postgres container not created; cannot identify Compose bridge.' >&2; exit 1; }
-network_id="$(docker inspect "$container_id" --format '{{range .NetworkSettings.Networks}}{{.NetworkID}}{{end}}')"
+network_name="$(docker inspect "$container_id" --format '{{.HostConfig.NetworkMode}}')"
+network_id="$(docker network inspect "$network_name" --format '{{.Id}}')"
 [[ "$network_id" =~ ^[0-9a-f]{64}$ ]] || { echo 'Could not identify a single Docker network.' >&2; exit 1; }
 bridge="br-${network_id:0:12}"
 ip link show "$bridge" >/dev/null
