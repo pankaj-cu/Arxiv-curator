@@ -230,10 +230,14 @@ async def ask_question_stream(
                 # Stream generation
                 with rag_tracer.trace_generation(trace, request.model, final_prompt) as gen_span:
                     full_response = ""
+                    first_token_seen = False
                     async for chunk in gemini_client.generate_rag_answer_stream(
                         query=request.query, chunks=chunks, model=request.model
                     ):
                         if chunk.get("response"):
+                            if not first_token_seen:
+                                rag_tracer.mark_first_token(gen_span)
+                                first_token_seen = True
                             text_chunk = chunk["response"]
                             full_response += text_chunk
                             yield f"data: {json.dumps({'chunk': text_chunk})}\n\n"

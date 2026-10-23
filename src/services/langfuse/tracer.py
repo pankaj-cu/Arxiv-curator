@@ -2,6 +2,7 @@
 
 import time
 from contextlib import contextmanager
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from .client import LangfuseTracer
@@ -105,12 +106,25 @@ class RAGTracer:
         if not span:
             return
 
-        usage = usage or {}
-        span.update(output=response, model=model, usage_details={
-            "input": usage.get("prompt_tokens", usage.get("input_tokens", 0)),
-            "output": usage.get("completion_tokens", usage.get("output_tokens", 0)),
-            "total": usage.get("total_tokens", 0),
-        })
+        details = {}
+        if usage:
+            for name, keys in {
+                "input": ("prompt_tokens", "input_tokens"),
+                "output": ("completion_tokens", "output_tokens"),
+                "total": ("total_tokens",),
+            }.items():
+                count = next((usage[key] for key in keys if key in usage), None)
+                if isinstance(count, int):
+                    details[name] = count
+        update = {"output": response, "model": model}
+        if details:
+            update["usage_details"] = details
+        span.update(**update)
+
+    def mark_first_token(self, span):
+        """Record when a streamed response first produces visible text."""
+        if span:
+            span.update(completion_start_time=datetime.now(timezone.utc))
 
     def end_request(self, trace, response: str, total_duration: float):
         """End main request trace."""

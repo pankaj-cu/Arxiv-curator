@@ -103,7 +103,12 @@ class GeminiClient:
             async for chunk in llm.astream(prompt):
                 text = message_text(chunk)
                 if chunk.usage_metadata:
-                    usage = chunk.usage_metadata
+                    # LangChain reports per-chunk token deltas. The final
+                    # chunk can contain no usage, so keep the running totals.
+                    for key in ("input_tokens", "output_tokens", "total_tokens"):
+                        count = chunk.usage_metadata.get(key)
+                        if isinstance(count, int):
+                            usage[key] = usage.get(key, 0) + count
                 if text:
                     received_text = True
                     yield {"response": text, "done": False}
