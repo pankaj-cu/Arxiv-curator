@@ -1,6 +1,6 @@
 # Start here: what this project does
 
-This project is a research-paper assistant. It collects new arXiv papers, reads their PDFs, makes them searchable, and answers questions using passages from those papers. It is also a course in how the pieces of a production RAG system fit together. RAG means **retrieval-augmented generation**: retrieve relevant text first, then give that text to an AI model to write an answer.
+This project is a research-paper assistant. It collects new arXiv papers, reads their PDFs, makes them searchable, and answers questions using passages from those papers. RAG means **retrieval-augmented generation**: retrieve relevant text first, then give that text to an AI model to write an answer.
 
 One paper travels through the system like this:
 
@@ -21,9 +21,9 @@ Redis caches repeated answers. Langfuse records the steps and timing of each ans
 
 ## Which papers can it answer questions about?
 
-It does **not** preload all of arXiv. The current Airflow DAG runs on weekdays at 06:00 UTC and fetches up to five `cs.AI` papers for its target date. After PDF parsing and indexing succeed, their passages remain in OpenSearch alongside earlier papers. The collection therefore grows through successful scheduled or manual runs. A paper stored only as metadata after a PDF failure is not searchable as full text.
+It does **not** preload all of arXiv. The current Airflow DAG runs on weekdays at 06:00 UTC and requests a limited number of `cs.AI` papers for its target date; `ARXIV__MAX_RESULTS` in `.env` controls the scheduled limit. After PDF parsing and indexing succeed, their passages remain in OpenSearch alongside earlier papers. The collection therefore grows through successful scheduled or manual runs. A paper stored only as metadata after a PDF failure is not searchable as full text.
 
-Start with **“What can I ask? Browse indexed papers”** at the top of Gradio. That list comes from the live search index and shows the papers the assistant can actually use. Ask about a listed paper's main contribution, method, benchmark, or results; then follow its source link. A question about Mamba or another topic absent from the list can retrieve vaguely related passages, but the model should say the evidence is insufficient. This is a small course/demo corpus, not a general arXiv search product. The current UI does not accept an arbitrary paper URL or topic to ingest on demand; that would be a separate feature.
+Start with **“What can I ask? Browse indexed papers”** at the top of Gradio. That list comes from the live search index and shows the papers the assistant can actually use. Ask about a listed paper's main contribution, method, benchmark, or results; then follow its source link. A question about Mamba or another topic absent from the list can retrieve vaguely related passages, but the model should say the evidence is insufficient. This is a bounded local collection, not a general arXiv search product. The current UI does not accept an arbitrary paper URL or topic to ingest on demand; that would be a separate feature.
 
 ## Your first 30 minutes
 
@@ -50,20 +50,79 @@ The four stops above are the quickest tour, not the full list of interfaces. Aft
 
 OpenSearch itself also exposes an HTTP API on **port 9200**; Dashboards is the visual interface for it. PostgreSQL, Redis, and ClickHouse run behind the scenes and have no separate web page in this stack. Telegram is a bot in the Telegram app when enabled, not a browser page. Keep all forwarded ports private.
 
-## Learn the code in the order data flows
+## How to study it deeply
 
-| Stage | Question to answer | Start with |
+Keep the whole stack running. Pick **one paper from the live indexed-paper list** and use its title or arXiv ID throughout the exercises. Follow that paper from Airflow into PostgreSQL and OpenSearch, then follow one question about it from Gradio into FastAPI, retrieval, Gemini, and Langfuse. This gives every file a concrete job.
+
+For each component, record five things in your own notes: **input, output, code entry point, state it reads or writes, and what happens if it fails**. Before opening a function, predict what it does; afterward, confirm your prediction with a log, API response, trace, database row, or search result. Move on when you can explain the behavior without reading the file.
+
+### 1. Product boundary and one complete request
+
+Open `GET /api/v1/hybrid-search/indexed-papers` in FastAPI docs, select one listed paper, and ask about it in Gradio. Ask an unrelated question too. Explain why the first has evidence and the second may not: the API retrieves from the **local index**, not live arXiv. Trace the path through `src/gradio_app.py`, `src/routers/ask.py`, and `src/schemas/api/ask.py`. Check that the answer's source URL corresponds to a retrieved paper.
+
+**Checkpoint:** Draw `browser → Gradio → FastAPI → search → Gemini → browser`, and say what data crosses each arrow.
+
+### 2. Containers, startup, and configuration
+
+Read `compose.yml`, `scripts/start.sh`, `src/config.py`, and `src/main.py`. Run `docker compose ps`, `docker stats --no-stream`, and `df -h .`. Identify which containers hold persistent data, which images are shared, which ports are browser interfaces, and why stopping a container does not erase its named volume. Locate the API startup health check and the `API_WORKERS` setting.
+
+**Checkpoint:** Explain why Docker can run 15 containers on this Codespace, why building them needs more disk than restarting them, and what `docker compose down -v` would remove.
+
+### 3. Airflow ingestion and PDF parsing
+
+Open a **successful** `arxiv_paper_ingestion` run in Airflow. Follow `setup_environment → fetch_daily_papers → index_papers_hybrid → generate_daily_report → cleanup_temp_files`. Read `airflow/dags/arxiv_paper_ingestion.py`, `airflow/dags/arxiv_ingestion/fetching.py`, `src/services/arxiv/client.py`, `src/services/metadata_fetcher.py`, and `src/services/pdf_parser/`. Find your paper's arXiv ID in the fetch-task log. Note the difference between downloaded metadata, a parsed PDF, and an indexed paper. A skipped or oversized PDF may still leave metadata in PostgreSQL.
+
+**Checkpoint:** Explain the weekday schedule, manual run configuration, retries, and why Airflow's task graph is separate from a user asking a question.
+
+### 4. PostgreSQL, chunking, and indexing
+
+Read `src/models/paper.py`, `src/repositories/paper.py`, `src/services/indexing/text_chunker.py`, `src/services/indexing/hybrid_indexer.py`, and `airflow/dags/arxiv_ingestion/indexing.py`. In the full-stack notebook, inspect the database and OpenSearch cells for your chosen paper. In OpenSearch Dashboards Dev Tools, run `GET arxiv-papers-chunks/_count`. Compare one database paper row with several indexed chunks: PostgreSQL stores paper metadata and parsed text; OpenSearch stores searchable passages and their embeddings.
+
+**Checkpoint:** Explain why a long PDF is split, what chunk overlap does, and why one paper produces many search documents.
+
+### 5. Keyword, vector, and hybrid retrieval
+
+Run the BM25 and hybrid search cells in `notebooks/fullstack_codespaces.ipynb` for the **same query**. Read `src/routers/hybrid_search.py`, `src/services/opensearch/query_builder.py`, `src/services/opensearch/client.py`, `src/services/opensearch/index_config_hybrid.py`, and `src/services/embeddings/jina_client.py`. Identify where the query embedding is made, where keywords are matched, and where the result lists are combined. Compare the returned titles and chunks; do not assume the ranking must change for every query.
+
+**Checkpoint:** Explain BM25, embeddings, and reciprocal-rank fusion in plain language, plus what the API does when query embedding fails.
+
+### 6. Answer generation, streaming, and citations
+
+Read `src/routers/ask.py`, `src/services/gemini/client.py`, and `src/services/gemini/prompts.py`. Compare `POST /api/v1/ask` with `POST /api/v1/stream` using the notebook. Trace one request through cache lookup, retrieval, prompt construction, generation, source collection, and response serialization. Inspect the streaming response events in the notebook and identify where the final answer and source URLs are sent.
+
+**Checkpoint:** Explain why Gemini receives selected passages rather than the entire database, and what prevents an unrelated question from having a well-supported answer.
+
+### 7. Redis cache and Langfuse traces
+
+Ask the **exact same request twice** in the notebook. Compare timing and the API logs. Read `src/services/cache/` and `src/services/langfuse/`, then inspect the two requests in Langfuse **Tracing** with a time range that includes them. A cache hit can skip embedding, search, and generation; its trace will therefore look different. Change one request field and predict whether it will reuse the cache.
+
+**Checkpoint:** Explain what is cached, what a trace records, and how you would diagnose a slow answer or a missing trace.
+
+### 8. Agentic workflow and Telegram
+
+Compare `POST /api/v1/ask` with `POST /api/v1/ask-agentic` for one in-scope and one clearly out-of-scope question. Read `src/routers/agentic_ask.py`, `src/services/agents/agentic_rag.py`, `src/services/agents/state.py`, and the node functions in `src/services/agents/nodes/`. Draw the graph's guardrail, retrieval, grading, rewriting, and generation routes. Then read `src/services/telegram/` to see how the optional bot forwards requests to the API; a Telegram token is not needed to study that code.
+
+**Checkpoint:** Explain when the agent takes a different route from the ordinary RAG endpoint and which steps add API calls, latency, or cost.
+
+### 9. Async I/O, threads, workers, and ingestion concurrency
+
+Study four distinct mechanisms in this repository:
+
+| Mechanism | Where to see it | What it controls |
 | --- | --- | --- |
-| 1. Infrastructure | Which services run, and why are they separate? | `compose.yml`, `src/main.py`, `src/config.py` |
-| 2. Ingestion | How does a PDF become stored text? | `airflow/dags/arxiv_paper_ingestion.py`, `airflow/dags/arxiv_ingestion/fetching.py`, `src/services/metadata_fetcher.py`, `src/services/pdf_parser/` |
-| 3. Search | How does a keyword query find passages? | `src/services/opensearch/`, `src/routers/hybrid_search.py` |
-| 4. Hybrid retrieval | What do chunks and embeddings add to keyword search? | `src/services/indexing/`, `src/services/embeddings/`, `src/services/opensearch/` |
-| 5. Answering | How are retrieved passages sent to Gemini? | `src/routers/ask.py`, `src/services/gemini/`, `src/gradio_app.py` |
-| 6. Operations | How do caching and traces change repeated requests? | `src/services/cache/`, `src/services/langfuse/` |
-| 7. Agent and concurrency | How can the system choose its own retrieval steps, and handle multiple requests? | `src/services/agents/`, `src/routers/agentic_ask.py`, `API_WORKERS` in `.env` |
+| `async` / `await` | `src/routers/ask.py`, API clients | Awaited operations can yield the event loop; synchronous calls inside an async handler still block it |
+| Thread offload | `asyncio.to_thread` in `src/services/pdf_parser/parser.py` | Running the synchronous Docling parser away from the event loop |
+| API workers | `API_WORKERS` in `.env` and `compose.yml` | Separate Uvicorn processes serving requests |
+| Ingestion limits | `asyncio.Semaphore` in `src/services/metadata_fetcher.py`; `AIRFLOW_PARALLELISM` | Simultaneous PDF downloads/parses and Airflow tasks |
 
-Use the original `notebooks/week1` through `notebooks/week7` as the course's conceptual sequence. They describe the upstream Ollama version, so some imports, model names, and ports differ from this running Gemini adaptation. [CODESPACES.md](CODESPACES.md) explains those changes. You do not need to understand every file before moving to the next stage; at each stage, explain one input, one output, and one reason that component exists.
+Run the final concurrency cell of `notebooks/fullstack_codespaces.ipynb`. Then follow [CODESPACES.md](CODESPACES.md) to compare `API_WORKERS=1` and `API_WORKERS=2` while keeping the other services running. Record response time and memory for both, using the same query and request count. Distinguish cache hits from uncached work when interpreting the result. More workers are not automatically faster on a small machine.
 
-## When you reach concurrency
+**Checkpoint:** Explain why two workers are two processes, why `asyncio.to_thread` is a thread, why the Airflow download limit is neither of those, and identify one synchronous call inside an async route.
 
-Three different ideas are present here. **Async I/O** lets one worker handle another request while waiting for a network call. **API workers** are separate Python processes; this stack currently runs two, so you can compare one versus two or four later. **Ingestion concurrency** controls how many PDF downloads or parses Airflow runs at once. These are different knobs. The last cell of the full-stack notebook measures concurrent search requests, and [CODESPACES.md](CODESPACES.md) shows how to vary the worker count without stopping the rest of the system.
+### 10. Operations and design review
+
+Read `src/routers/ping.py`, `src/dependencies.py`, `scripts/check_network.sh`, and `CODESPACES.md`. Use `docker compose ps`, `docker compose logs --tail=100 api`, Airflow task logs, Langfuse traces, and OpenSearch Dev Tools to diagnose a real slow or failed request. Sketch how you would add a paper-on-demand feature, improve retrieval quality, or scale ingestion without losing the existing pipeline. Keep any experiments small enough for the Codespace disk and API quotas.
+
+**Checkpoint:** Give a five-minute explanation of the system from ingestion to answer, then answer: “What papers can it answer from?”, “Why both PostgreSQL and OpenSearch?”, “What happens when parsing fails?”, “Why Redis?”, “Why Langfuse?”, and “How do worker processes differ from async tasks?”
+
+The full-stack notebook is the executable companion for this running Gemini stack. Older notebooks under `notebooks/week1` through `notebooks/week7` can provide extra background, but some cells describe an earlier provider and configuration. Check imports and endpoints before running them; use the current source files above when they disagree.
