@@ -113,6 +113,3 @@ Use `docker compose ps` to check service health and `docker compose logs --tail=
 
 For a step-by-step first run, use [RUN_GUIDE.md](RUN_GUIDE.md). For Codespace ports, networking, and resource notes, use [CODESPACES.md](CODESPACES.md).
 
-## License
-
-MIT; see [LICENSE](LICENSE).
