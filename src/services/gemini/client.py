@@ -1,4 +1,5 @@
 """Gemini generation shared by standard RAG, streaming, and LangGraph."""
+
 import logging
 import time
 from functools import lru_cache
@@ -6,12 +7,17 @@ from typing import Any, Dict, List, Optional
 
 import httpx
 from langchain_google_genai import ChatGoogleGenerativeAI
-
 from src.config import Settings
 from src.exceptions import GeminiException
 from src.services.gemini.prompts import RAGPromptBuilder, ResponseParser
 
 logger = logging.getLogger(__name__)
+
+
+def generation_error(exc):
+    """Retain a numeric provider status without exposing request details or keys."""
+    status = getattr(exc, "provider_status", None) or getattr(exc, "code", None)
+    return GeminiException("Generation service unavailable", provider_status=status if isinstance(status, int) else None)
 
 
 def message_text(message) -> str:
@@ -43,8 +49,13 @@ class GeminiClient:
         if model.startswith("gemini-3"):
             temperature = 1.0
         return ChatGoogleGenerativeAI(
-            model=model, api_key=self.api_key, vertexai=False,
-            temperature=temperature, timeout=self.timeout, max_retries=2,
+            model=model,
+            api_key=self.api_key,
+            vertexai=False,
+            temperature=temperature,
+            timeout=self.timeout,
+            max_retries=0,
+            max_output_tokens=2048,
         )
 
     async def health_check(self) -> Dict[str, Any]:
@@ -73,6 +84,7 @@ class GeminiClient:
             if schema:
                 result = await llm.with_structured_output(schema, method="json_schema").ainvoke(prompt)
                 import json
+
                 return {"response": json.dumps(result), "usage_metadata": {}}
             response = await llm.ainvoke(prompt)
             answer = message_text(response)
@@ -82,9 +94,10 @@ class GeminiClient:
             return {
                 "response": answer,
                 "usage_metadata": {
-                    "prompt_tokens": usage.get("input_tokens", 0),
-                    "completion_tokens": usage.get("output_tokens", 0),
-                    "total_tokens": usage.get("total_tokens", 0),
+                    "prompt_tokens": usage.get("input_tokens"),
+                    "completion_tokens": usage.get("output_tokens"),
+                    "total_tokens": usage.get("total_tokens"),
+                    "complete": all(k in usage for k in ("input_tokens", "output_tokens")),
                     "latency_ms": round((time.perf_counter() - start) * 1000, 2),
                 },
             }
@@ -93,7 +106,7 @@ class GeminiClient:
         except Exception as exc:
             # Provider exceptions may include request URLs or credentials; keep them out of responses.
             logger.warning("Gemini generation failed (%s)", type(exc).__name__)
-            raise GeminiException("Gemini generation failed; check model access, quota, and API credentials") from None
+            raise generation_error(exc) from None
 
     async def generate_stream(self, model: Optional[str], prompt: str, **kwargs):
         llm = self.get_langchain_model(model, kwargs.get("temperature", 1.0))
@@ -119,7 +132,7 @@ class GeminiClient:
             raise
         except Exception as exc:
             logger.warning("Gemini streaming failed (%s)", type(exc).__name__)
-            raise GeminiException("Gemini streaming failed; check model access, quota, and API credentials") from None
+            raise generation_error(exc) from None
 
     async def generate_rag_answer(
         self,

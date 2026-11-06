@@ -1,79 +1,159 @@
+"""Shared RAG workflow for JSON and SSE, with evidence and bounded failures."""
+
+import asyncio
 import json
 import logging
 import time
-from typing import Dict, List
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
-from src.dependencies import CacheDep, EmbeddingsDep, LangfuseDep, GeminiDep, OpenSearchDep
+from src.dependencies import CacheDep, EmbeddingsDep, GeminiDep, LangfuseDep, OpenSearchDep
+from src.exceptions import GeminiException, OpenSearchException
 from src.schemas.api.ask import AskRequest, AskResponse
+from src.services.async_io import run_search
+from src.services.evidence import citation_report, prepare_evidence
 from src.services.langfuse.tracer import RAGTracer
 
 logger = logging.getLogger(__name__)
-
-# Two separate routers - one for regular ask, one for streaming
 ask_router = APIRouter(tags=["ask"])
 stream_router = APIRouter(tags=["stream"])
+REQUEST_TIMEOUT = 90
 
 
-async def _prepare_chunks_and_sources(
-    request: AskRequest,
-    opensearch_client,
-    embeddings_service,
-    rag_tracer: RAGTracer,
-    trace=None,
-) -> tuple[List[Dict], List[str], List[str]]:
-    """Retrieve and prepare chunks for RAG with clean tracing."""
-
-    # Handle embeddings for hybrid search
-    query_embedding = None
+async def _prepare_chunks_and_sources(request, search, embeddings, tracer, trace):
+    vector = None
     if request.use_hybrid:
-        with rag_tracer.trace_embedding(trace, request.query) as embedding_span:
+        with tracer.trace_embedding(trace, request.query) as span:
             try:
-                query_embedding = await embeddings_service.embed_query(request.query)
-                logger.info("Generated query embedding for hybrid search")
-            except Exception as e:
-                logger.warning(f"Failed to generate embeddings, falling back to BM25: {e}")
-                if embedding_span:
-                    rag_tracer.tracer.update_span(embedding_span, output={"success": False, "error": str(e)})
-
-    # Search with tracing
-    with rag_tracer.trace_search(trace, request.query, request.top_k) as search_span:
-        search_results = opensearch_client.search_unified(
+                async with asyncio.timeout(10):
+                    vector = await embeddings.embed_query(request.query)
+            except Exception as exc:
+                logger.warning("Embedding fallback (%s)", type(exc).__name__)
+                if span:
+                    span.update(metadata={"fallback": True, "actual_mode": "bm25"})
+    mode = "hybrid" if request.use_hybrid and vector is not None else "bm25"
+    with tracer.trace_search(trace, request.query, request.top_k) as span:
+        result = await run_search(
+            search.search_unified,
             query=request.query,
-            query_embedding=query_embedding,
+            query_embedding=vector,
             size=request.top_k,
-            from_=0,
             categories=request.categories,
-            use_hybrid=request.use_hybrid and query_embedding is not None,
+            use_hybrid=mode == "hybrid",
             min_score=0.0,
         )
+        chunks = prepare_evidence(result.get("hits", []))
+        tracer.end_search(span, chunks, [c.get("arxiv_id", "") for c in chunks], result.get("total", 0))
+        if span:
+            span.update(metadata={"actual_mode": mode, "evidence_ids": [c["evidence_id"] for c in chunks]})
+    sources = list(dict.fromkeys(f"https://arxiv.org/pdf/{c['arxiv_id']}.pdf" for c in chunks if c.get("arxiv_id")))
+    return chunks, sources, mode
 
-        # Extract essential data for LLM
-        chunks = []
-        arxiv_ids = []
-        sources_set = set()
 
-        for hit in search_results.get("hits", []):
-            arxiv_id = hit.get("arxiv_id", "")
+def finalize_answer(query, answer, chunks, sources, mode, fallback=False, usage=None):
+    report = citation_report(answer, chunks)
+    abstained = answer.strip().startswith("[ABSTAIN]") or not chunks
+    # Fail closed on fabricated labels or a factual answer lacking citations.
+    # Semantic claim support remains explicitly unassessed; existence is not entailment.
+    if report["invalid_citations"] or (not abstained and not report["citations"]):
+        answer = "I couldn't produce an answer with valid passage citations. Please narrow the question or inspect the retrieved evidence."
+        abstained = True
+    else:
+        answer = answer.replace("[ABSTAIN]", "", 1).strip() if abstained else answer
+    return AskResponse(
+        query=query,
+        answer=answer,
+        sources=sources,
+        chunks_used=len(chunks),
+        search_mode=mode,
+        fallback=fallback,
+        abstained=abstained,
+        usage=usage or {},
+        **report,
+    )
 
-            # Minimal chunk data for LLM
-            chunks.append(
-                {
-                    "arxiv_id": arxiv_id,
-                    "chunk_text": hit.get("chunk_text", hit.get("abstract", "")),
-                }
-            )
 
-            if arxiv_id:
-                arxiv_ids.append(arxiv_id)
-                arxiv_id_clean = arxiv_id.split("v")[0] if "v" in arxiv_id else arxiv_id
-                sources_set.add(f"https://arxiv.org/pdf/{arxiv_id_clean}.pdf")
-
-        # End search span with essential metadata
-        rag_tracer.end_search(search_span, chunks, arxiv_ids, search_results.get("total", 0))
-
-    return chunks, list(sources_set), arxiv_ids
+async def rag_events(request, search, embeddings, gemini, langfuse, cache):
+    tracer = RAGTracer(langfuse)
+    started = time.perf_counter()
+    async with asyncio.timeout(REQUEST_TIMEOUT):
+        with tracer.trace_request("api_user", request.query) as trace:
+            revision = None
+            if cache:
+                try:
+                    corpus = await run_search(search.corpus_revision)
+                    prompt_hash = gemini.prompt_builder.revision()
+                    revision = f"{corpus}:{prompt_hash}"
+                    cached = await cache.find_cached_response(request, revision)
+                    if cached:
+                        cached = cached.model_copy(
+                            update={"cache_hit": True, "usage": {}, "trace_id": langfuse.get_trace_id(trace)}
+                        )
+                        if trace:
+                            trace.update(
+                                metadata={
+                                    "cache_hit": True,
+                                    "search_mode": cached.search_mode,
+                                    "evidence_ids": cached.evidence_ids,
+                                    "citation_status": cached.citation_status,
+                                }
+                            )
+                        tracer.end_request(trace, cached.answer, time.perf_counter() - started)
+                        yield {"done": True, **cached.model_dump()}
+                        return
+                except Exception as exc:
+                    logger.warning("Cache bypass (%s)", type(exc).__name__)
+                    revision = None
+            chunks, sources, mode = await _prepare_chunks_and_sources(request, search, embeddings, tracer, trace)
+            fallback = request.use_hybrid and mode == "bm25"
+            yield {
+                "sources": sources,
+                "chunks_used": len(chunks),
+                "search_mode": mode,
+                "fallback": fallback,
+                "citation_status": "pending",
+            }
+            answer, usage = "[ABSTAIN] No relevant evidence was found in the indexed papers.", {}
+            if chunks:
+                with tracer.trace_prompt_construction(trace, chunks) as span:
+                    prompt = gemini.prompt_builder.create_rag_prompt(request.query, chunks)
+                    tracer.end_prompt(span, prompt)
+                with tracer.trace_generation(trace, request.model, prompt) as span:
+                    answer = ""
+                    completed = False
+                    async for item in gemini.generate_stream(request.model, prompt):
+                        text = item.get("response", "")
+                        if text:
+                            if not answer:
+                                tracer.mark_first_token(span)
+                            answer += text
+                            yield {"chunk": text, "citation_status": "pending"}
+                        if item.get("done"):
+                            usage = item.get("usage_metadata", {})
+                            completed = True
+                    if not completed:
+                        raise GeminiException("Generation stream ended before completion")
+                    tracer.end_generation(span, answer, request.model, usage)
+            result = finalize_answer(request.query, answer, chunks, sources, mode, fallback, usage)
+            result.trace_id = langfuse.get_trace_id(trace)
+            if trace:
+                trace.update(
+                    metadata={
+                        "cache_hit": False,
+                        "fallback": fallback,
+                        "search_mode": mode,
+                        "evidence_ids": result.evidence_ids,
+                        "citation_status": result.citation_status,
+                        "abstained": result.abstained,
+                    }
+                )
+            tracer.end_request(trace, result.answer, time.perf_counter() - started)
+            if cache and revision and not fallback and result.citation_status != "invalid":
+                try:
+                    await cache.store_response(request, result, revision)
+                except Exception:
+                    logger.warning("Cache write unavailable; returning completed answer")
+            yield {"done": True, **result.model_dump()}
 
 
 @ask_router.post("/ask", response_model=AskResponse)
@@ -84,83 +164,19 @@ async def ask_question(
     gemini_client: GeminiDep,
     langfuse_tracer: LangfuseDep,
     cache_client: CacheDep,
-) -> AskResponse:
-    """Clean RAG endpoint with essential tracing and exact match caching."""
-
-    rag_tracer = RAGTracer(langfuse_tracer)
-    start_time = time.time()
-
-    with rag_tracer.trace_request("api_user", request.query) as trace:
-        try:
-            # Check exact cache first
-            cached_response = None
-            if cache_client:
-                try:
-                    cached_response = await cache_client.find_cached_response(request)
-                    if cached_response:
-                        logger.info("Returning cached response for exact query match")
-                        return cached_response
-                except Exception as e:
-                    logger.warning(f"Cache check failed, proceeding with normal flow: {e}")
-
-            # Generate query embedding for hybrid search if needed
-            query_embedding = None
-
-            # Retrieve chunks
-            chunks, sources, _ = await _prepare_chunks_and_sources(
-                request, opensearch_client, embeddings_service, rag_tracer, trace
-            )
-
-            if not chunks:
-                response = AskResponse(
-                    query=request.query,
-                    answer="I couldn't find any relevant information in the papers to answer your question.",
-                    sources=[],
-                    chunks_used=0,
-                    search_mode="bm25" if not request.use_hybrid else "hybrid",
-                )
-                rag_tracer.end_request(trace, response.answer, time.time() - start_time)
-                return response
-
-            # Build prompt
-            with rag_tracer.trace_prompt_construction(trace, chunks) as prompt_span:
-                from src.services.gemini.prompts import RAGPromptBuilder
-
-                prompt_builder = RAGPromptBuilder()
-
-                final_prompt = prompt_builder.create_rag_prompt(request.query, chunks)
-
-                rag_tracer.end_prompt(prompt_span, final_prompt)
-
-            # Generate answer
-            with rag_tracer.trace_generation(trace, request.model, final_prompt) as gen_span:
-                rag_response = await gemini_client.generate_rag_answer(query=request.query, chunks=chunks, model=request.model)
-                answer = rag_response.get("answer", "Unable to generate answer")
-                rag_tracer.end_generation(gen_span, answer, request.model, rag_response.get("usage_metadata"))
-
-            # Prepare response
-            response = AskResponse(
-                query=request.query,
-                answer=answer,
-                sources=sources,
-                chunks_used=len(chunks),
-                search_mode="bm25" if not request.use_hybrid else "hybrid",
-            )
-
-            rag_tracer.end_request(trace, answer, time.time() - start_time)
-
-            # Store response in exact match cache
-            if cache_client:
-                try:
-                    await cache_client.store_response(request, response)
-                except Exception as e:
-                    logger.warning(f"Failed to store response in cache: {e}")
-
-            return response
-
-        except Exception as e:
-            logger.error(f"Error processing request: {e}")
-            raise HTTPException(status_code=500, detail=str(e))
+):
+    try:
+        async for event in rag_events(
+            request, opensearch_client, embeddings_service, gemini_client, langfuse_tracer, cache_client
+        ):
+            if event.get("done"):
+                return AskResponse(**{k: v for k, v in event.items() if k != "done"})
+    except OpenSearchException:
+        raise HTTPException(503, "Search service unavailable") from None
+    except TimeoutError:
+        raise HTTPException(504, "Request deadline exceeded") from None
+    except GeminiException as exc:
+        raise HTTPException(429 if exc.provider_status == 429 else 502, "Generation service unavailable") from None
 
 
 @stream_router.post("/stream")
@@ -171,103 +187,22 @@ async def ask_question_stream(
     gemini_client: GeminiDep,
     langfuse_tracer: LangfuseDep,
     cache_client: CacheDep,
-) -> StreamingResponse:
-    """Clean streaming RAG endpoint."""
+):
+    async def events():
+        try:
+            async for event in rag_events(
+                request, opensearch_client, embeddings_service, gemini_client, langfuse_tracer, cache_client
+            ):
+                yield f"data: {json.dumps(event)}\n\n"
+        except Exception as exc:
+            code = (
+                "search_unavailable"
+                if isinstance(exc, OpenSearchException)
+                else "deadline_exceeded"
+                if isinstance(exc, TimeoutError)
+                else "generation_failed"
+            )
+            logger.warning("Stream failed (%s)", type(exc).__name__)
+            yield f"data: {json.dumps({'error': code, 'terminal': True, 'provider_status': getattr(exc, 'provider_status', None)})}\n\n"
 
-    async def generate_stream():
-        rag_tracer = RAGTracer(langfuse_tracer)
-        start_time = time.time()
-
-        with rag_tracer.trace_request("api_user", request.query) as trace:
-            try:
-                # Check exact cache first
-                if cache_client:
-                    try:
-                        cached_response = await cache_client.find_cached_response(request)
-                        if cached_response:
-                            logger.info("Returning cached response for exact streaming query match")
-
-                            # Send metadata first (same format as non-cached)
-                            metadata_response = {
-                                "sources": cached_response.sources,
-                                "chunks_used": cached_response.chunks_used,
-                                "search_mode": cached_response.search_mode,
-                            }
-                            yield f"data: {json.dumps(metadata_response)}\n\n"
-
-                            # Stream the cached response in chunks
-                            for chunk in cached_response.answer.split():
-                                yield f"data: {json.dumps({'chunk': chunk + ' '})}\n\n"
-
-                            # Send completion signal with just the final answer
-                            yield f"data: {json.dumps({'answer': cached_response.answer, 'done': True})}\n\n"
-                            return
-                    except Exception as e:
-                        logger.warning(f"Cache check failed, proceeding with normal flow: {e}")
-
-                # Retrieve chunks
-                chunks, sources, _ = await _prepare_chunks_and_sources(
-                    request, opensearch_client, embeddings_service, rag_tracer, trace
-                )
-
-                if not chunks:
-                    yield f"data: {json.dumps({'answer': 'No relevant information found.', 'sources': [], 'done': True})}\n\n"
-                    return
-
-                # Send metadata first
-                search_mode = "bm25" if not request.use_hybrid else "hybrid"
-                metadata_response = {"sources": sources, "chunks_used": len(chunks), "search_mode": search_mode}
-                yield f"data: {json.dumps(metadata_response)}\n\n"
-
-                # Build prompt
-                with rag_tracer.trace_prompt_construction(trace, chunks) as prompt_span:
-                    from src.services.gemini.prompts import RAGPromptBuilder
-
-                    prompt_builder = RAGPromptBuilder()
-                    final_prompt = prompt_builder.create_rag_prompt(request.query, chunks)
-                    rag_tracer.end_prompt(prompt_span, final_prompt)
-
-                # Stream generation
-                with rag_tracer.trace_generation(trace, request.model, final_prompt) as gen_span:
-                    full_response = ""
-                    first_token_seen = False
-                    async for chunk in gemini_client.generate_rag_answer_stream(
-                        query=request.query, chunks=chunks, model=request.model
-                    ):
-                        if chunk.get("response"):
-                            if not first_token_seen:
-                                rag_tracer.mark_first_token(gen_span)
-                                first_token_seen = True
-                            text_chunk = chunk["response"]
-                            full_response += text_chunk
-                            yield f"data: {json.dumps({'chunk': text_chunk})}\n\n"
-
-                        if chunk.get("done", False):
-                            rag_tracer.end_generation(gen_span, full_response, request.model, chunk.get("usage_metadata"))
-                            yield f"data: {json.dumps({'answer': full_response, 'done': True})}\n\n"
-                            break
-
-                rag_tracer.end_request(trace, full_response, time.time() - start_time)
-
-                # Store response in exact match cache
-                if cache_client and full_response:
-                    try:
-                        search_mode = "bm25" if not request.use_hybrid else "hybrid"
-                        response_to_cache = AskResponse(
-                            query=request.query,
-                            answer=full_response,
-                            sources=sources,
-                            chunks_used=len(chunks),
-                            search_mode=search_mode,
-                        )
-                        await cache_client.store_response(request, response_to_cache)
-                    except Exception as e:
-                        logger.warning(f"Failed to store streaming response in cache: {e}")
-
-            except Exception as e:
-                logger.error(f"Streaming error: {e}")
-                yield f"data: {json.dumps({'error': str(e)})}\n\n"
-
-    return StreamingResponse(
-        generate_stream(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "Connection": "keep-alive"}
-    )
+    return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})

@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 from sqlalchemy import text
+from src.services.async_io import run_search
 
 from ..dependencies import DatabaseDep, OpenSearchDep, SettingsDep
 from ..schemas.api.health import HealthResponse, ServiceStatus
@@ -18,13 +19,13 @@ async def health_check(settings: SettingsDep, database: DatabaseDep, opensearch_
     services = {}
     overall_status = "ok"
 
-    def _check_service(name: str, check_func, *args, **kwargs):
+    async def _check_service(name: str, check_func, *args, **kwargs):
         """Helper to standardize service health checks."""
         try:
             if kwargs.get("is_async"):
                 # Handle async functions separately in the calling code
                 return check_func(*args)
-            result = check_func(*args)
+            result = await run_search(check_func, *args)
             services[name] = result
             if result.status != "healthy":
                 nonlocal overall_status
@@ -50,8 +51,8 @@ async def health_check(settings: SettingsDep, database: DatabaseDep, opensearch_
         )
 
     # Run synchronous checks
-    _check_service("database", _check_database)
-    _check_service("opensearch", _check_opensearch)
+    await _check_service("database", _check_database)
+    await _check_service("opensearch", _check_opensearch)
 
     # Handle Gemini async check separately
     try:

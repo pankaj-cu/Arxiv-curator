@@ -3,6 +3,7 @@ import time
 from typing import Dict, Literal
 
 from langgraph.runtime import Runtime
+from src.services.gemini.client import generation_error
 
 from ..context import Context
 from ..models import GuardrailScoring
@@ -111,24 +112,7 @@ async def ainvoke_guardrail_step(
                 },
             )
 
-    except Exception as e:
-        logger.error(f"LLM guardrail validation failed: {e}, falling back to default")
-
-        # Fallback to a conservative default if LLM fails
-        response = GuardrailScoring(
-            score=50,
-            reason=f"LLM validation failed, using conservative default: {str(e)}"
-        )
-
-        # Update span with error
-        if span:
-            execution_time = (time.time() - start_time) * 1000
-            runtime.context.langfuse_tracer.update_span(
-                span,
-                output={"score": response.score, "reason": response.reason, "error": str(e)},
-                metadata={"execution_time_ms": execution_time, "fallback": True},
-                level="WARNING",
-            )
-            runtime.context.langfuse_tracer.end_span(span)
+    except Exception as exc:
+        raise generation_error(exc) from None
 
     return {"guardrail_result": response}

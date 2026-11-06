@@ -1,16 +1,17 @@
+import asyncio
 import logging
 import time
-from typing import Dict, List, Optional
+from typing import List, Optional
 
 from langchain_core.messages import HumanMessage
 from langfuse.langchain import CallbackHandler
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
-
 from src.services.embeddings.jina_client import JinaEmbeddingsClient
-from src.services.langfuse.client import LangfuseTracer
 from src.services.gemini.client import GeminiClient
+from src.services.langfuse.client import LangfuseTracer
 from src.services.opensearch.client import OpenSearchClient
+from src.services.usage import UsageRecorder
 
 from .config import GraphConfig
 from .context import Context
@@ -30,7 +31,7 @@ logger = logging.getLogger(__name__)
 
 
 class AgenticRAGService:
-    """Agentic RAG service 
+    """Agentic RAG service
 
     This implementation uses:
     - context_schema for dependency injection
@@ -91,6 +92,7 @@ class AgenticRAGService:
             embeddings_client=self.embeddings,
             top_k=self.graph_config.top_k,
             use_hybrid=self.graph_config.use_hybrid,
+            categories=self.graph_config.categories,
         )
         tools = [retriever_tool]
 
@@ -99,7 +101,7 @@ class AgenticRAGService:
         workflow.add_node("guardrail", ainvoke_guardrail_step)
         workflow.add_node("out_of_scope", ainvoke_out_of_scope_step)
         workflow.add_node("retrieve", ainvoke_retrieve_step)
-        workflow.add_node("tool_retrieve", ToolNode(tools))
+        workflow.add_node("tool_retrieve", ToolNode(tools, handle_tool_errors=False))
         workflow.add_node("grade_documents", ainvoke_grade_documents_step)
         workflow.add_node("rewrite_query", ainvoke_rewrite_query_step)
         workflow.add_node("generate_answer", ainvoke_generate_answer_step)
@@ -219,7 +221,8 @@ class AgenticRAGService:
                 return await self._run_workflow(query, model_to_use, user_id, None)
 
         try:
-            return await _execute_with_trace()
+            async with asyncio.timeout(90):
+                return await _execute_with_trace()
         except Exception as e:
             logger.error(f"Error in Agentic RAG execution: {str(e)}")
             logger.exception("Full traceback:")
@@ -263,7 +266,8 @@ class AgenticRAGService:
             )
 
             # Create config with CallbackHandler if Langfuse is enabled (v3 SDK)
-            config = {"thread_id": f"user_{user_id}_session_{int(time.time())}"}
+            usage_recorder = UsageRecorder()
+            config = {"callbacks": [usage_recorder], "recursion_limit": 20}
 
             # Add CallbackHandler for automatic LLM tracing
             # IMPORTANT: CallbackHandler automatically inherits the current span context
@@ -273,7 +277,7 @@ class AgenticRAGService:
                     # V3 SDK: CallbackHandler() automatically uses current trace context
                     # No need to pass trace explicitly - it's handled by context propagation
                     callback_handler = CallbackHandler()
-                    config["callbacks"] = [callback_handler]
+                    config["callbacks"].append(callback_handler)
                     logger.info("✓ CallbackHandler added (will auto-link to current trace)")
                 except Exception as e:
                     logger.warning(f"Failed to create CallbackHandler: {e}")
@@ -289,9 +293,53 @@ class AgenticRAGService:
 
             # Extract results
             answer = self._extract_answer(result)
-            sources = self._extract_sources(result)
             retrieval_attempts = result.get("retrieval_attempts", 0)
             reasoning_steps = self._extract_reasoning_steps(result)
+
+            rounds = []
+            final_chunks = []
+            mode = "none"
+            for msg in result.get("messages", []):
+                if getattr(msg, "name", None) == "retrieve_papers":
+                    artifact = getattr(msg, "artifact", None) or {}
+                    docs = artifact.get("documents", []) if isinstance(artifact, dict) else artifact
+                    final_chunks = [{**d.metadata, "chunk_text": d.page_content} for d in docs]
+                    mode = (
+                        artifact.get("search_mode", "none")
+                        if isinstance(artifact, dict)
+                        else (docs[0].metadata.get("search_mode", "none") if docs else "none")
+                    )
+                    rounds.append(
+                        {
+                            "query": next(
+                                (
+                                    str(m.content)
+                                    for m in reversed(result["messages"][: result["messages"].index(msg)])
+                                    if isinstance(m, HumanMessage)
+                                ),
+                                query,
+                            ),
+                            "evidence_ids": [d.metadata.get("evidence_id") for d in docs],
+                            "search_mode": mode,
+                        }
+                    )
+            generated = result.get("routing_decision") == "generate_answer"
+            if not generated:
+                final_chunks = []
+                answer = "[ABSTAIN] " + answer
+            from src.routers.ask import finalize_answer
+
+            sources = list(dict.fromkeys(c.get("source", "") for c in final_chunks if c.get("source")))
+            final = finalize_answer(
+                query,
+                answer,
+                final_chunks,
+                sources,
+                mode,
+                self.graph_config.use_hybrid and mode == "bm25",
+                usage_recorder.summary(),
+            )
+            answer = final.answer
 
             # Update trace (cleanup handled by context manager)
             if trace:
@@ -302,10 +350,14 @@ class AgenticRAGService:
                         "retrieval_attempts": retrieval_attempts,
                         "reasoning_steps": reasoning_steps,
                         "execution_time": execution_time,
+                        "evidence_ids": final.evidence_ids,
+                        "citation_status": final.citation_status,
+                        "search_mode": final.search_mode,
+                        "fallback": final.fallback,
+                        "abstained": final.abstained,
+                        "usage": final.usage,
                     }
                 )
-                trace.end()
-                self.langfuse_tracer.flush()
 
             logger.info("=" * 80)
             logger.info("Agentic RAG Request Completed Successfully")
@@ -316,9 +368,10 @@ class AgenticRAGService:
             logger.info("=" * 80)
 
             return {
+                **final.model_dump(),
+                "retrieval_rounds": rounds,
                 "query": query,
                 "trace_id": self.langfuse_tracer.get_trace_id(trace) if trace else None,
-                "chunks_used": sum(len(getattr(m, "artifact", None) or []) for m in result.get("messages", []) if getattr(m, "name", None) == "retrieve_papers"),
                 "answer": answer,
                 "sources": sources,
                 "reasoning_steps": reasoning_steps,
@@ -331,12 +384,12 @@ class AgenticRAGService:
         except Exception as e:
             logger.error(f"Error in workflow execution: {str(e)}")
             logger.exception("Full traceback:")
+            if "usage_recorder" in locals():
+                e.usage = usage_recorder.summary()
 
             # Update trace with error (cleanup handled by context manager)
             if trace:
                 trace.update(output={"error": str(e)}, level="ERROR")
-                trace.end()
-                self.langfuse_tracer.flush()
 
             raise
 
@@ -348,16 +401,6 @@ class AgenticRAGService:
 
         final_message = messages[-1]
         return final_message.content if hasattr(final_message, "content") else str(final_message)
-
-    def _extract_sources(self, result: dict) -> List[str]:
-        sources = []
-        for message in result.get("messages", []):
-            if getattr(message, "name", None) == "retrieve_papers":
-                for doc in getattr(message, "artifact", None) or []:
-                    source = doc.metadata.get("source")
-                    if source and source not in sources:
-                        sources.append(source)
-        return sources
 
     def _extract_reasoning_steps(self, result: dict) -> List[str]:
         """Extract reasoning steps from graph result."""
@@ -379,7 +422,11 @@ class AgenticRAGService:
         if result.get("rewritten_query"):
             steps.append("Rewritten query for better results")
 
-        steps.append("Generated answer from context")
+        steps.append(
+            "Generated answer from context"
+            if result.get("routing_decision") == "generate_answer"
+            else "Abstained without a supported final context"
+        )
 
         return steps
 
@@ -408,8 +455,7 @@ class AgenticRAGService:
             logger.error(f"Failed to generate visualization - missing dependencies: {e}")
             logger.error("Install with: pip install pygraphviz or apt-get install graphviz")
             raise ImportError(
-                "Graph visualization requires pygraphviz. "
-                "Install with: pip install pygraphviz (requires graphviz system package)"
+                "Graph visualization requires pygraphviz. Install with: pip install pygraphviz (requires graphviz system package)"
             ) from e
         except Exception as e:
             logger.error(f"Failed to generate graph visualization: {e}")

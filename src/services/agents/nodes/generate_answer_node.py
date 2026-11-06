@@ -1,10 +1,11 @@
-from src.services.gemini.client import message_text
 import logging
 import time
 from typing import Dict, List
 
 from langchain_core.messages import AIMessage
 from langgraph.runtime import Runtime
+from src.exceptions import GeminiException
+from src.services.gemini.client import generation_error, message_text
 
 from ..context import Context
 from ..prompts import GENERATE_ANSWER_PROMPT
@@ -31,7 +32,7 @@ async def ainvoke_generate_answer_step(
     start_time = time.time()
 
     # Get question and context
-    question = get_latest_query(state["messages"])
+    question = state.get("original_query") or get_latest_query(state["messages"])
     context = get_latest_context(state["messages"])
 
     # Count sources from relevant_sources
@@ -92,6 +93,8 @@ async def ainvoke_generate_answer_step(
 
         # Extract content from response
         answer = message_text(response)
+        if not answer.strip():
+            raise GeminiException("Agent returned no visible answer")
         logger.info(f"Generated answer of length: {len(answer)} characters")
 
         # Update span with successful result
@@ -109,21 +112,8 @@ async def ainvoke_generate_answer_step(
                 },
             )
 
-    except Exception as e:
-        logger.error(f"LLM answer generation failed: {e}, falling back to error message")
-
-        # Fallback to error message if LLM fails
-        answer = f"I apologize, but I encountered an error while generating the answer: {str(e)}\n\nPlease try again or rephrase your question."
-
-        # Update span with error
-        if span:
-            execution_time = (time.time() - start_time) * 1000
-            runtime.context.langfuse_tracer.update_span(
-                span,
-                output={"error": str(e), "fallback": True},
-                metadata={"execution_time_ms": execution_time},
-                level="ERROR",
-            )
-            runtime.context.langfuse_tracer.end_span(span)
+    except Exception as exc:
+        logger.warning("Agent generation failed (%s)", type(exc).__name__)
+        raise generation_error(exc) from None
 
     return {"messages": [AIMessage(content=answer)]}

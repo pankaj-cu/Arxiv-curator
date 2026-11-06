@@ -1,8 +1,8 @@
 from typing import Optional
 
 from src.services.embeddings.jina_client import JinaEmbeddingsClient
-from src.services.langfuse.client import LangfuseTracer
 from src.services.gemini.client import GeminiClient
+from src.services.langfuse.client import LangfuseTracer
 from src.services.opensearch.client import OpenSearchClient
 
 from .agentic_rag import AgenticRAGService
@@ -17,6 +17,7 @@ def make_agentic_rag_service(
     model: Optional[str] = None,
     top_k: int = 3,
     use_hybrid: bool = True,
+    categories: list[str] | None = None,
 ) -> AgenticRAGService:
     """
     Create AgenticRAGService with dependency injection.
@@ -36,6 +37,7 @@ def make_agentic_rag_service(
     graph_config = GraphConfig(
         top_k=top_k,
         use_hybrid=use_hybrid,
+        categories=categories,
     )
 
     if model:

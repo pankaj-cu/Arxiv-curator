@@ -1,8 +1,10 @@
 """Telegram frontend using the same traced and cached API as Gradio."""
+
 import os
+
 import httpx
 from telegram import Update
-from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
+from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandler, filters
 
 
 class TelegramBot:
@@ -39,9 +41,13 @@ class TelegramBot:
                 result = await client.post(f"{self.api_url}/ask", json={"query": query})
                 result.raise_for_status()
             data = result.json()
-            answer = data["answer"] + "\n\nSources:\n" + "\n".join(data["sources"])
+            answer = data["answer"]
+            for citation in data.get("citations", []):
+                answer += f"\n\n[{citation['label']}] {citation.get('title', '')}\n{citation.get('excerpt', '')[:600]}\n{citation['source']}\nClaim support not independently reviewed."
+            if not data.get("citations"):
+                answer += "\n\nSources:\n" + "\n".join(data.get("sources", []))
             for start in range(0, len(answer), 4000):
-                await update.message.reply_text(answer[start:start + 4000], disable_web_page_preview=True)
+                await update.message.reply_text(answer[start : start + 4000], disable_web_page_preview=True)
         except httpx.HTTPError:
             await update.message.reply_text("The research API could not answer. Check its health and logs.")
 

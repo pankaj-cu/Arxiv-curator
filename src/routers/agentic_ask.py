@@ -1,6 +1,8 @@
 from fastapi import APIRouter, HTTPException
 from src.dependencies import AgenticRAGDep, LangfuseDep
+from src.exceptions import GeminiException, OpenSearchException
 from src.schemas.api.ask import AgenticAskResponse, AskRequest, FeedbackRequest, FeedbackResponse
+from src.services.async_io import run_search
 
 router = APIRouter(prefix="/api/v1", tags=["agentic-rag"])
 
@@ -43,16 +45,21 @@ async def ask_agentic(
         )
 
         return AgenticAskResponse(
-            query=result["query"],
-            answer=result["answer"],
-            sources=result.get("sources", []),
-            chunks_used=result.get("chunks_used", 0),
-            search_mode="hybrid" if request.use_hybrid else "bm25",
-            reasoning_steps=result.get("reasoning_steps", []),
-            retrieval_attempts=result.get("retrieval_attempts", 0),
-            trace_id=result.get("trace_id"),
+            **{
+                **result,
+                "reasoning_steps": result.get("reasoning_steps", []),
+                "retrieval_attempts": result.get("retrieval_attempts", 0),
+                "chunks_used": result.get("chunks_used", 0),
+                "search_mode": result.get("search_mode", "unknown"),
+            }
         )
 
+    except OpenSearchException:
+        raise HTTPException(503, "Search service unavailable") from None
+    except TimeoutError:
+        raise HTTPException(504, "Request deadline exceeded") from None
+    except GeminiException as exc:
+        raise HTTPException(429 if exc.provider_status == 429 else 502, "Generation service unavailable") from None
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
     except Exception as e:
@@ -82,12 +89,10 @@ async def submit_feedback(
     """
     try:
         if not langfuse_tracer:
-            raise HTTPException(
-                status_code=503,
-                detail="Langfuse tracing is disabled. Cannot submit feedback."
-            )
+            raise HTTPException(status_code=503, detail="Langfuse tracing is disabled. Cannot submit feedback.")
 
-        success = langfuse_tracer.submit_feedback(
+        success = await run_search(
+            langfuse_tracer.submit_feedback,
             trace_id=request.trace_id,
             score=request.score,
             comment=request.comment,
@@ -95,22 +100,13 @@ async def submit_feedback(
 
         if success:
             # Flush to ensure feedback is sent immediately
-            langfuse_tracer.flush()
+            await run_search(langfuse_tracer.flush)
 
-            return FeedbackResponse(
-                success=True,
-                message="Feedback recorded successfully"
-            )
+            return FeedbackResponse(success=True, message="Feedback recorded successfully")
         else:
-            raise HTTPException(
-                status_code=500,
-                detail="Failed to submit feedback to Langfuse"
-            )
+            raise HTTPException(status_code=500, detail="Failed to submit feedback to Langfuse")
 
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail=f"Error submitting feedback: {str(e)}"
-        )
+        raise HTTPException(status_code=500, detail=f"Error submitting feedback: {str(e)}")

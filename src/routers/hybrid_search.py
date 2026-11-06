@@ -1,8 +1,12 @@
+import asyncio
 import logging
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
 from src.dependencies import EmbeddingsDep, OpenSearchDep
+from src.exceptions import OpenSearchException
 from src.schemas.api.search import HybridSearchRequest, SearchHit, SearchResponse
+from src.services.async_io import run_search
+from src.services.evidence import prepare_evidence
 
 logger = logging.getLogger(__name__)
 
@@ -13,11 +17,28 @@ router = APIRouter(prefix="/hybrid-search", tags=["hybrid-search"])
 async def indexed_papers(opensearch_client: OpenSearchDep) -> dict:
     """Show what the RAG assistant can currently answer questions about."""
     try:
-        papers = opensearch_client.list_indexed_papers()
+        papers = await run_search(opensearch_client.list_indexed_papers)
         return {"papers": papers, "count": len(papers)}
     except Exception as exc:
         logger.error("Could not list indexed papers: %s", exc)
         raise HTTPException(status_code=503, detail="Indexed papers are unavailable") from None
+
+
+@router.get("/evidence/{evidence_id}")
+async def inspect_evidence(
+    evidence_id: str, opensearch_client: OpenSearchDep, arxiv_id: str = Query(min_length=1, max_length=80)
+) -> dict:
+    """Resolve a citation within one paper; stale/unknown identities return 404."""
+    if len(evidence_id) != 27 or not evidence_id.startswith("ev_"):
+        raise HTTPException(422, "Invalid evidence identity")
+    try:
+        chunks = await run_search(opensearch_client.get_chunks_by_paper, arxiv_id)
+    except OpenSearchException:
+        raise HTTPException(503, "Search service unavailable") from None
+    for chunk in prepare_evidence(chunks):
+        if chunk["evidence_id"] == evidence_id:
+            return {k: v for k, v in chunk.items() if k != "embedding"}
+    raise HTTPException(404, "Evidence is unavailable or has changed; retrieve the paper again")
 
 
 @router.post("/", response_model=SearchResponse)
@@ -28,13 +49,14 @@ async def hybrid_search(
     Hybrid search endpoint supporting multiple search modes.
     """
     try:
-        if not opensearch_client.health_check():
+        if not await run_search(opensearch_client.health_check):
             raise HTTPException(status_code=503, detail="Search service is currently unavailable")
 
         query_embedding = None
         if request.use_hybrid:
             try:
-                query_embedding = await embeddings_service.embed_query(request.query)
+                async with asyncio.timeout(10):
+                    query_embedding = await embeddings_service.embed_query(request.query)
                 logger.info("Generated query embedding for hybrid search")
             except Exception as e:
                 logger.warning(f"Failed to generate embeddings, falling back to BM25: {e}")
@@ -42,7 +64,8 @@ async def hybrid_search(
 
         logger.info(f"Hybrid search: '{request.query}' (hybrid: {request.use_hybrid and query_embedding is not None})")
 
-        results = opensearch_client.search_unified(
+        results = await run_search(
+            opensearch_client.search_unified,
             query=request.query,
             query_embedding=query_embedding,
             size=request.size,
@@ -83,6 +106,8 @@ async def hybrid_search(
         logger.info(f"Search completed: {search_response.total} results returned")
         return search_response
 
+    except OpenSearchException:
+        raise HTTPException(status_code=503, detail="Search service unavailable") from None
     except HTTPException:
         raise
     except Exception as e:

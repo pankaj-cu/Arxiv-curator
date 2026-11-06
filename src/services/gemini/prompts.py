@@ -5,6 +5,7 @@ from typing import Any, Dict, List
 
 from pydantic import ValidationError
 from src.schemas.gemini import RAGResponse
+from src.services.evidence import prepare_evidence
 
 
 class RAGPromptBuilder:
@@ -31,6 +32,12 @@ class RAGPromptBuilder:
             )
         return prompt_file.read_text().strip()
 
+    def revision(self) -> str:
+        """Invalidate cached answers when either instructions or formatting change."""
+        import hashlib
+
+        return hashlib.sha256(self.create_rag_prompt("", []).encode()).hexdigest()
+
     def create_rag_prompt(self, query: str, chunks: List[Dict[str, Any]]) -> str:
         """Create a RAG prompt with query and retrieved chunks.
 
@@ -44,19 +51,17 @@ class RAGPromptBuilder:
         prompt = f"{self.system_prompt}\n\n"
         prompt += "### Context from Papers:\n\n"
 
-        for i, chunk in enumerate(chunks, 1):
+        for i, chunk in enumerate(prepare_evidence(chunks), 1):
             # Get the actual chunk text
             chunk_text = chunk.get("chunk_text", chunk.get("content", ""))
             arxiv_id = chunk.get("arxiv_id", "")
 
             # Only include minimal metadata - just arxiv_id for citation
-            prompt += f"[{i}. arXiv:{arxiv_id}]\n"
+            prompt += f"[E{i}] arXiv:{arxiv_id}\n"
             prompt += f"{chunk_text}\n\n"
 
         prompt += f"### Question:\n{query}\n\n"
-        prompt += (
-            "### Answer:\nProvide a natural, conversational response (not JSON) and cite sources using [arXiv:id] format.\n\n"
-        )
+        prompt += "### Answer:\nProvide a natural, conversational response (not JSON) and cite every factual claim using the supplied [E1], [E2] passage labels. If evidence is insufficient, begin with [ABSTAIN].\n\n"
 
         return prompt
 
@@ -70,7 +75,10 @@ class RAGPromptBuilder:
         Returns:
             Dictionary with prompt and format schema for Gemini
         """
-        prompt_text = self.create_rag_prompt(query, chunks).replace("Provide a natural, conversational response (not JSON) and cite sources using [arXiv:id] format.", "Return an answer matching the supplied JSON schema, with source citations.")
+        prompt_text = self.create_rag_prompt(query, chunks).replace(
+            "Provide a natural, conversational response (not JSON) and cite every factual claim using the supplied [E1], [E2] passage labels. If evidence is insufficient, begin with [ABSTAIN].",
+            "Return an answer matching the supplied JSON schema, with source citations.",
+        )
 
         # Return prompt with Pydantic model schema for structured output
         return {

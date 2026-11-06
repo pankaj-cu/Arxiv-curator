@@ -73,6 +73,10 @@ class LLMException(Exception):
 class GeminiException(LLMException):
     """Exception raised for Gemini service errors."""
 
+    def __init__(self, message, provider_status=None):
+        super().__init__(message)
+        self.provider_status = provider_status
+
 
 class GeminiConnectionError(GeminiException):
     """Exception raised when cannot connect to Gemini service."""

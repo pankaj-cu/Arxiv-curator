@@ -11,8 +11,8 @@ from src.routers.ask import ask_router, stream_router
 from src.services.arxiv.factory import make_arxiv_client
 from src.services.cache.factory import make_cache_client
 from src.services.embeddings.factory import make_embeddings_service
-from src.services.langfuse.factory import make_langfuse_tracer
 from src.services.gemini.factory import make_gemini_client
+from src.services.langfuse.factory import make_langfuse_tracer
 from src.services.opensearch.factory import make_opensearch_client
 
 # Setup logging
@@ -66,13 +66,19 @@ async def lifespan(app: FastAPI):
     app.state.embeddings_service = make_embeddings_service()
     app.state.gemini_client = make_gemini_client()
     app.state.langfuse_tracer = make_langfuse_tracer()
-    app.state.cache_client = make_cache_client(settings)
+    app.state.cache_client = await make_cache_client(settings)
     logger.info("Services initialized: arXiv API client, OpenSearch, Embeddings, Gemini, Langfuse, Cache")
 
     logger.info("API ready; ingestion and Telegram run in separate processes")
     yield
 
-    app.state.langfuse_tracer.shutdown()
+    if app.state.cache_client:
+        await app.state.cache_client.redis.aclose()
+    await app.state.embeddings_service.close()
+    from src.services.async_io import run_search
+
+    await run_search(app.state.langfuse_tracer.shutdown)
+    await run_search(opensearch_client.client.close)
     database.teardown()
     logger.info("API shutdown complete")
 

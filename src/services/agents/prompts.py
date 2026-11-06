@@ -108,8 +108,8 @@ User Question: {question}
 
 Instructions:
 - Provide a comprehensive, accurate answer based ONLY on the retrieved papers
-- Cite specific papers when making claims (use paper titles or arxiv IDs)
-- If the papers don't contain enough information to fully answer the question, acknowledge this
+- Cite every factual claim using supplied passage labels such as [E1]. Never invent labels.
+- If the papers cannot answer the question, begin with [ABSTAIN] and explain why.
 - Structure your answer clearly and professionally
 - Focus on the key insights and findings from the papers
 - Do NOT make up information or cite papers not in the retrieved context

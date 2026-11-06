@@ -3,6 +3,7 @@ import time
 from typing import Dict
 
 from langgraph.runtime import Runtime
+from src.services.gemini.client import generation_error
 
 from ..context import Context
 from ..models import GradeDocuments, GradingResult
@@ -114,16 +115,8 @@ async def ainvoke_grade_documents_step(
             reasoning=grading_response.reasoning,
         )
 
-    except Exception as e:
-        logger.error(f"LLM grading failed: {e}, falling back to heuristic")
-        # Fallback to simple heuristic if LLM fails
-        is_relevant = len(context.strip()) > 50
-        grading_result = GradingResult(
-            document_id="retrieved_docs",
-            is_relevant=is_relevant,
-            score=1.0 if is_relevant else 0.0,
-            reasoning=f"Fallback heuristic (LLM failed): {'sufficient content' if is_relevant else 'insufficient content'}",
-        )
+    except Exception as exc:
+        raise generation_error(exc) from None
 
     # Determine routing
     route = "generate_answer" if is_relevant else "rewrite_query"

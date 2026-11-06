@@ -12,17 +12,17 @@ else:
         pass
 
 from src.config import Settings
-from src.schemas.api.ask import AskRequest
 from src.db.interfaces.base import BaseDatabase
+from src.schemas.api.ask import AskRequest
+from src.services.agents.agentic_rag import AgenticRAGService
+from src.services.agents.factory import make_agentic_rag_service
 from src.services.arxiv.client import ArxivClient
 from src.services.cache.client import CacheClient
 from src.services.embeddings.jina_client import JinaEmbeddingsClient
-from src.services.langfuse.client import LangfuseTracer
 from src.services.gemini.client import GeminiClient
+from src.services.langfuse.client import LangfuseTracer
 from src.services.opensearch.client import OpenSearchClient
 from src.services.telegram.bot import TelegramBot
-from src.services.agents.agentic_rag import AgenticRAGService
-from src.services.agents.factory import make_agentic_rag_service
 
 
 @lru_cache
@@ -112,6 +112,7 @@ def get_agentic_rag_service(
         model=request.model,
         top_k=request.top_k,
         use_hybrid=request.use_hybrid,
+        categories=request.categories,
     )
 
 

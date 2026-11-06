@@ -34,6 +34,17 @@ class AskResponse(BaseModel):
     chunks_used: int = Field(..., description="Number of chunks used for generation")
     search_mode: str = Field(..., description="Search mode used: bm25 or hybrid")
 
+    citations: List[dict] = Field(default_factory=list)
+    invalid_citations: List[str] = Field(default_factory=list)
+    citation_status: str = "uncited"
+    evidence_ids: List[str] = Field(default_factory=list)
+    evidence_scores: List[Optional[float]] = Field(default_factory=list)
+    abstained: bool = False
+    fallback: bool = False
+    cache_hit: bool = False
+    usage: dict = Field(default_factory=dict)
+    trace_id: Optional[str] = None
+
     class Config:
         json_schema_extra = {
             "example": {
@@ -49,6 +60,8 @@ class AskResponse(BaseModel):
 class AgenticAskResponse(AskResponse):
     """Response model for agentic RAG question answering."""
 
+    retrieval_rounds: List[dict] = Field(default_factory=list)
+    rewritten_query: Optional[str] = None
     reasoning_steps: List[str] = Field(..., description="Agent's decision-making steps")
     retrieval_attempts: int = Field(..., description="Number of document retrieval attempts")
     trace_id: Optional[str] = Field(None, description="Langfuse trace ID for feedback and debugging")

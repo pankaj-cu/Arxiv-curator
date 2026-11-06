@@ -3,7 +3,7 @@
 import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Dict, List
 
 from .client import LangfuseTracer
 
@@ -24,8 +24,8 @@ class RAGTracer:
             ) as trace:
                 yield trace
         finally:
-            if trace:
-                self.tracer.flush()
+            # The SDK batches trace export; flushing here blocks the request loop.
+            pass
 
     @contextmanager
     def trace_embedding(self, trace, query: str):
@@ -39,7 +39,7 @@ class RAGTracer:
         finally:
             duration = time.time() - start_time
             if span:
-                self.tracer.update_span(span=span, output={"embedding_duration_ms": round(duration * 1000, 2), "success": True})
+                self.tracer.update_span(span=span, output={"embedding_duration_ms": round(duration * 1000, 2)})
                 span.end()
 
     @contextmanager
@@ -64,6 +64,7 @@ class RAGTracer:
                 "unique_papers": len(set(arxiv_ids)),
                 "total_hits": total_hits,
                 "arxiv_ids": list(set(arxiv_ids)),
+                "evidence_ids": [c.get("evidence_id") for c in chunks],
             },
         )
 

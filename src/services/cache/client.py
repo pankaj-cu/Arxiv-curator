@@ -4,7 +4,7 @@ import logging
 from datetime import timedelta
 from typing import Optional
 
-import redis
+import redis.asyncio as redis
 from src.config import RedisSettings
 from src.schemas.api.ask import AskRequest, AskResponse
 
@@ -19,9 +19,11 @@ class CacheClient:
         self.settings = settings
         self.ttl = timedelta(hours=settings.ttl_hours)
 
-    def _generate_cache_key(self, request: AskRequest) -> str:
+    def _generate_cache_key(self, request: AskRequest, revision: str = "unversioned") -> str:
         """Generate exact cache key based on request parameters."""
         key_data = {
+            "revision": revision,
+            "policy": "citations-v1",
             "query": request.query,
             "model": request.model,
             "top_k": request.top_k,
@@ -30,22 +32,22 @@ class CacheClient:
         }
         key_string = json.dumps(key_data, sort_keys=True)
         key_hash = hashlib.sha256(key_string.encode()).hexdigest()[:16]
-        return f"exact_cache:{key_hash}"
+        return f"rag:v2:{key_hash}"
 
-    async def find_cached_response(self, request: AskRequest) -> Optional[AskResponse]:
+    async def find_cached_response(self, request: AskRequest, revision: str = "unversioned") -> Optional[AskResponse]:
         """Find cached response for exact query match."""
         try:
-            cache_key = self._generate_cache_key(request)
+            cache_key = self._generate_cache_key(request, revision)
 
             # Simple Redis GET operation - O(1)
-            cached_response = self.redis.get(cache_key)
+            cached_response = await self.redis.get(cache_key)
 
             if cached_response:
                 try:
                     response_data = json.loads(cached_response)
-                    logger.info(f"Cache hit for exact query match")
+                    logger.info("Cache hit for exact query match")
                     return AskResponse(**response_data)
-                except json.JSONDecodeError as e:
+                except (json.JSONDecodeError, ValueError) as e:
                     logger.warning(f"Failed to deserialize cached response: {e}")
                     return None
 
@@ -55,19 +57,19 @@ class CacheClient:
             logger.error(f"Error checking cache: {e}")
             return None
 
-    async def store_response(self, request: AskRequest, response: AskResponse) -> bool:
+    async def store_response(self, request: AskRequest, response: AskResponse, revision: str = "unversioned") -> bool:
         """Store response for exact query matching."""
         try:
-            cache_key = self._generate_cache_key(request)
+            cache_key = self._generate_cache_key(request, revision)
 
             # Simple Redis SET operation with TTL
-            success = self.redis.set(cache_key, response.model_dump_json(), ex=self.ttl)
+            success = await self.redis.set(cache_key, response.model_dump_json(), ex=self.ttl)
 
             if success:
                 logger.info(f"Stored response in exact cache with key {cache_key[:16]}...")
                 return True
             else:
-                logger.warning(f"Failed to store response in cache")
+                logger.warning("Failed to store response in cache")
                 return False
 
         except Exception as e:

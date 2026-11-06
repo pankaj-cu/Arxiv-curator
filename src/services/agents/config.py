@@ -1,7 +1,6 @@
 from typing import Any, Dict
 
 from pydantic import BaseModel, Field
-
 from src.config import Settings, get_settings
 
 
@@ -28,6 +27,7 @@ class GraphConfig(BaseModel):
     temperature: float = 1.0
     top_k: int = 3
     use_hybrid: bool = True
+    categories: list[str] | None = None
     enable_tracing: bool = True
     metadata: Dict[str, Any] = {}
     settings: Settings = Field(default_factory=get_settings)

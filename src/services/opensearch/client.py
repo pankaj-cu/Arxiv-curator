@@ -5,6 +5,7 @@ from typing import Any, Dict, List, Optional
 
 from opensearchpy import OpenSearch
 from src.config import Settings
+from src.exceptions import OpenSearchException
 
 from .index_config_hybrid import ARXIV_PAPERS_CHUNKS_MAPPING, HYBRID_RRF_PIPELINE
 from .query_builder import QueryBuilder
@@ -25,9 +26,26 @@ class OpenSearchClient:
             use_ssl=False,
             verify_certs=False,
             ssl_show_warn=False,
+            timeout=8,
+            max_retries=0,
         )
 
         logger.info(f"OpenSearch client initialized with host: {host}")
+
+    def corpus_revision(self):
+        """Index identity plus per-shard primary sequence numbers; updates invalidate cache."""
+        import hashlib
+        import json
+
+        data = self.client.indices.stats(index=self.index_name, level="shards")
+        index = data["indices"][self.index_name]
+        revisions = [
+            (shard, replica["seq_no"]["max_seq_no"])
+            for shard, replicas in index["shards"].items()
+            for replica in replicas
+            if replica["routing"]["primary"]
+        ]
+        return hashlib.sha256(json.dumps([index["uuid"], sorted(revisions)]).encode()).hexdigest()
 
     def health_check(self) -> bool:
         """Check if OpenSearch cluster is healthy."""
@@ -242,8 +260,8 @@ class OpenSearchClient:
             )
 
         except Exception as e:
-            logger.error(f"Unified search error: {e}")
-            return {"total": 0, "hits": []}
+            logger.warning("Search unavailable (%s)", type(e).__name__)
+            raise OpenSearchException("Search service unavailable") from None
 
     def _search_bm25_only(
         self, query: str, size: int, from_: int, categories: Optional[List[str]], latest: bool
@@ -287,7 +305,12 @@ class OpenSearchClient:
 
         bm25_query = bm25_search_body["query"]
 
-        hybrid_query = {"hybrid": {"queries": [bm25_query, {"knn": {"embedding": {"vector": query_embedding, "k": size * 2}}}]}}
+        vector_query = {"knn": {"embedding": {"vector": query_embedding, "k": size * 2}}}
+        if categories:
+            # Existing indexes use nmslib: inline k-NN filters require faiss/lucene.
+            # Boolean filtering preserves category correctness but can underfill top-k.
+            vector_query = {"bool": {"must": [vector_query], "filter": [{"terms": {"categories": categories}}]}}
+        hybrid_query = {"hybrid": {"queries": [bm25_query, vector_query]}}
 
         search_body = {
             "size": size,
@@ -316,7 +339,7 @@ class OpenSearchClient:
 
             results["hits"].append(chunk)
 
-        results["total"] = len(results["hits"])
+        results["returned"] = len(results["hits"])
         logger.info(f"Native hybrid search for '{query[:50]}...' returned {results['total']} results")
         return results
 
@@ -421,5 +444,5 @@ class OpenSearchClient:
             return chunks
 
         except Exception as e:
-            logger.error(f"Error getting chunks: {e}")
-            return []
+            logger.warning("Evidence lookup unavailable (%s)", type(e).__name__)
+            raise OpenSearchException("Search service unavailable") from None
