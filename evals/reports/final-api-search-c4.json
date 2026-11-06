@@ -1,0 +1,14 @@
+{
+  "requests": 100,
+  "concurrency": 4,
+  "seconds": 2.03219908400024,
+  "successes": 100,
+  "failures": 0,
+  "successful_rps": 49.2077773222676,
+  "p50_seconds": 0.07033304700007648,
+  "p95_seconds": 0.16032001120004222,
+  "p95_sample_count": 100,
+  "all_attempts_p95_seconds": 0.16032001120004222,
+  "workload": "closed-loop; request latency excludes time before a worker starts it",
+  "event_loop_lag_p95_seconds": null
+}

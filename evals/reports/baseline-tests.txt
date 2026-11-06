@@ -1,0 +1,6 @@
+Baseline commit: b2c54517e232580b9486327e9f9a53def8e32674
+Python: container 3.12.15
+Targeted suite: 11 passed, 1 failed, 27 warnings (6.57s).
+Failure: stream content-type assertion expected text/plain, actual text/event-stream.
+Fixture leakage: startup and model/search paths contacted real services; passing tests accepted 500/503.
+Initial tool setup: host lacks asgi_lifespan; automatic plugin loading conflicted on --envfile. Explicit asyncio/dotenv plugins used.

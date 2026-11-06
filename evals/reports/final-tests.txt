@@ -1,0 +1,15 @@
+Validation date: 2026-11-06
+API/unit environment: existing API image, Python 3.12.15; external connections blocked by fixtures.
+Command: ./scripts/test-container.sh -q --disable-warnings
+Result: 153 passed, 18 deprecation warnings, 3.86s.
+
+Ingestion environment: existing Airflow image, Python 3.12.15.
+Command: ./scripts/test-container.sh --ingestion -q
+Result: 15 passed, 12 deprecation warnings, 7.07s.
+
+OpenSearch integration: tests/integration/test_evidence_search.py with RUN_SEARCH_INTEGRATION=1.
+Result: 1 passed, 0.70s. Uniquely named index/pipeline removed after test.
+
+Total across the three jobs: 169 passed.
+The earlier 11-pass/1-failure baseline remains in baseline-tests.txt.
+Live provider failures and incomplete quality acceptance are described in VALIDATION.md.

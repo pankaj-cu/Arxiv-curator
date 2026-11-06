@@ -17,10 +17,8 @@ class TestTelegramBot:
             gemini_client=MagicMock(),
         )
 
-        assert bot.bot_token == "test_token"
-        assert bot.opensearch is not None
-        assert bot.embeddings is not None
-        assert bot.gemini is not None
+        assert bot.application.bot.token == "test_token"
+        assert bot.api_url.endswith("/api/v1")
 
 
 class TestTelegramSettings:
@@ -77,4 +75,4 @@ class TestTelegramFactory:
             gemini_client=MagicMock(),
         )
         assert bot is not None
-        assert bot.bot_token == "test_token"
+        assert bot.application.bot.token == "test_token"

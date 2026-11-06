@@ -1,0 +1,1705 @@
+[
+  {
+    "requests": 100,
+    "concurrency": 1,
+    "seconds": 5.663527018999957,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 17.656841693263008,
+    "p50_seconds": 0.05649000349990274,
+    "p95_seconds": 0.05720586010017996,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.05720586010017996,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.05034887094991063,
+    "workers": 1,
+    "workload_name": "blocking",
+    "trial": 1,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 3.60611
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 3.696989
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 1,
+    "seconds": 5.657957690999865,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 17.67422194744764,
+    "p50_seconds": 0.05643757400002869,
+    "p95_seconds": 0.057291276699970695,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.057291276699970695,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.05051901834990077,
+    "workers": 1,
+    "workload_name": "blocking",
+    "trial": 2,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 3.7052620000000003
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 3.794578
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 2,
+    "seconds": 5.115335414999663,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 19.54906020566524,
+    "p50_seconds": 0.10225199750016145,
+    "p95_seconds": 0.10273921709997466,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.10273921709997466,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.09562802800011923,
+    "workers": 1,
+    "workload_name": "blocking",
+    "trial": 1,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 3.807104
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 3.8885259999999997
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 2,
+    "seconds": 5.104137006000201,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 19.591950584877395,
+    "p50_seconds": 0.1020607950001704,
+    "p95_seconds": 0.10270521515012661,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.10270521515012661,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.09560042550019261,
+    "workers": 1,
+    "workload_name": "blocking",
+    "trial": 2,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 3.8968830000000003
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 3.9787229999999996
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 4,
+    "seconds": 5.08352096300041,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 19.671405061144416,
+    "p50_seconds": 0.20325819800018508,
+    "p95_seconds": 0.253645213599998,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.253645213599998,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.09633749000003718,
+    "workers": 1,
+    "workload_name": "blocking",
+    "trial": 1,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 3.988652
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 4.070876
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 4,
+    "seconds": 5.084746148999784,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 19.66666517259095,
+    "p50_seconds": 0.20330957349983692,
+    "p95_seconds": 0.2535939510000162,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.2535939510000162,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.09637652349983454,
+    "workers": 1,
+    "workload_name": "blocking",
+    "trial": 2,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 4.0784590000000005
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 4.162527
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 8,
+    "seconds": 5.090128611000182,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 19.64586902261995,
+    "p50_seconds": 0.40681601600022077,
+    "p95_seconds": 0.40825164869979746,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.40825164869979746,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.0975422054997989,
+    "workers": 1,
+    "workload_name": "blocking",
+    "trial": 1,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 4.172526
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 4.260782
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 8,
+    "seconds": 5.096359075000237,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 19.62185131156508,
+    "p50_seconds": 0.40719892500010246,
+    "p95_seconds": 0.4094841213998734,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.4094841213998734,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.09871114374988792,
+    "workers": 1,
+    "workload_name": "blocking",
+    "trial": 2,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 4.268951
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 4.360062
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 1,
+    "seconds": 5.21578037800009,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 19.172586411382497,
+    "p50_seconds": 0.051557083500028966,
+    "p95_seconds": 0.054706107249921844,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.054706107249921844,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.000983407900203019,
+    "workers": 1,
+    "workload_name": "offload",
+    "trial": 1,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 4.376461
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 4.497753
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 1,
+    "seconds": 5.167228807999891,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 19.352733102350772,
+    "p50_seconds": 0.05153631550001592,
+    "p95_seconds": 0.05229274420030379,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.05229274420030379,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.00029605874999106153,
+    "workers": 1,
+    "workload_name": "offload",
+    "trial": 2,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 4.507819
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 4.624732
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 2,
+    "seconds": 2.6146554619999733,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 38.24595685869415,
+    "p50_seconds": 0.05215341200005241,
+    "p95_seconds": 0.05321959360021537,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.05321959360021537,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.0005871310001066374,
+    "workers": 1,
+    "workload_name": "offload",
+    "trial": 1,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 4.6354869999999995
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 4.724895
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 2,
+    "seconds": 2.618981131000055,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 38.182787503251355,
+    "p50_seconds": 0.052242834500248136,
+    "p95_seconds": 0.053400333749959825,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.053400333749959825,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.0005848281001317444,
+    "workers": 1,
+    "workload_name": "offload",
+    "trial": 2,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 4.7320329999999995
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185180,
+        "cpu_seconds": 4.826175
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 4,
+    "seconds": 1.3253288450000582,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 75.45297182451017,
+    "p50_seconds": 0.052918560499847445,
+    "p95_seconds": 0.0540678685496232,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.0540678685496232,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.0007542989499552276,
+    "workers": 1,
+    "workload_name": "offload",
+    "trial": 1,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185308,
+        "cpu_seconds": 4.837992
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185308,
+        "cpu_seconds": 4.923458
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 4,
+    "seconds": 1.3063831680001385,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 76.54722017973015,
+    "p50_seconds": 0.05190939099998104,
+    "p95_seconds": 0.05394147014990267,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.05394147014990267,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.0007764747497913049,
+    "workers": 1,
+    "workload_name": "offload",
+    "trial": 2,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185308,
+        "cpu_seconds": 4.932684
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185308,
+        "cpu_seconds": 5.021701
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 8,
+    "seconds": 1.2704364199998963,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 78.7131086811949,
+    "p50_seconds": 0.10115482250012064,
+    "p95_seconds": 0.10225090824990275,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.10225090824990275,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.0007497897999382984,
+    "workers": 1,
+    "workload_name": "offload",
+    "trial": 1,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185308,
+        "cpu_seconds": 5.032029
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185308,
+        "cpu_seconds": 5.119565
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 8,
+    "seconds": 1.2737014680001266,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 78.5113329240428,
+    "p50_seconds": 0.10112198700016961,
+    "p95_seconds": 0.10335923284974342,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.10335923284974342,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.000749068199679641,
+    "workers": 1,
+    "workload_name": "offload",
+    "trial": 2,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185308,
+        "cpu_seconds": 5.127565
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185308,
+        "cpu_seconds": 5.214323
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 1,
+    "seconds": 3.7062889789999645,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 26.98116648933892,
+    "p50_seconds": 0.034043264500041914,
+    "p95_seconds": 0.0522887049501378,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.0522887049501378,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": null,
+    "workers": 1,
+    "workload_name": "retrieval",
+    "trial": 1,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 185948,
+        "cpu_seconds": 5.2398690000000006
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 186460,
+        "cpu_seconds": 5.591963
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 1,
+    "seconds": 3.7440954510002484,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 26.708720786828405,
+    "p50_seconds": 0.0347748534998118,
+    "p95_seconds": 0.049625633449750226,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.049625633449750226,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": null,
+    "workers": 1,
+    "workload_name": "retrieval",
+    "trial": 2,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 186460,
+        "cpu_seconds": 5.600835
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 186460,
+        "cpu_seconds": 5.959531
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 2,
+    "seconds": 2.3130772979998255,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 43.23245059145773,
+    "p50_seconds": 0.044103987999960736,
+    "p95_seconds": 0.05986570844995638,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.05986570844995638,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": null,
+    "workers": 1,
+    "workload_name": "retrieval",
+    "trial": 1,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 186588,
+        "cpu_seconds": 5.984608
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 187484,
+        "cpu_seconds": 6.361306
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 2,
+    "seconds": 2.3282429000000775,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 42.95084503425166,
+    "p50_seconds": 0.04489227249996475,
+    "p95_seconds": 0.07078367120016081,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.07078367120016081,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": null,
+    "workers": 1,
+    "workload_name": "retrieval",
+    "trial": 2,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 187484,
+        "cpu_seconds": 6.369942
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 187484,
+        "cpu_seconds": 6.741003
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 4,
+    "seconds": 1.563827885000137,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 63.94565601443489,
+    "p50_seconds": 0.05887535950000711,
+    "p95_seconds": 0.08578818169996792,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.08578818169996792,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": null,
+    "workers": 1,
+    "workload_name": "retrieval",
+    "trial": 1,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 187484,
+        "cpu_seconds": 6.7653289999999995
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 187484,
+        "cpu_seconds": 7.149234999999999
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 4,
+    "seconds": 1.779472631000317,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 56.19642486087901,
+    "p50_seconds": 0.06352469500006919,
+    "p95_seconds": 0.11892652749993428,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.11892652749993428,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": null,
+    "workers": 1,
+    "workload_name": "retrieval",
+    "trial": 2,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 187484,
+        "cpu_seconds": 7.157768
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 187484,
+        "cpu_seconds": 7.54886
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 8,
+    "seconds": 1.7980209910001577,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 55.61670330910571,
+    "p50_seconds": 0.13476804899983108,
+    "p95_seconds": 0.22128828430027167,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.22128828430027167,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": null,
+    "workers": 1,
+    "workload_name": "retrieval",
+    "trial": 1,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 187484,
+        "cpu_seconds": 7.5729809999999995
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 187612,
+        "cpu_seconds": 7.980893
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 8,
+    "seconds": 1.4988397790002637,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 66.71827196012951,
+    "p50_seconds": 0.11284165799997936,
+    "p95_seconds": 0.1616820085002928,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.1616820085002928,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": null,
+    "workers": 1,
+    "workload_name": "retrieval",
+    "trial": 2,
+    "resources_before": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 187612,
+        "cpu_seconds": 7.990069999999999
+      }
+    },
+    "resources_after": {
+      "56": {
+        "pid": 56,
+        "max_rss_kib": 187612,
+        "cpu_seconds": 8.370322
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 1,
+    "seconds": 5.6620681029999105,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 17.66139124095265,
+    "p50_seconds": 0.05651070599992636,
+    "p95_seconds": 0.05721797994974622,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.05721797994974622,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.05034176439994099,
+    "workers": 2,
+    "workload_name": "blocking",
+    "trial": 1,
+    "resources_before": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184736,
+        "cpu_seconds": 3.8060739999999997
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185200,
+        "cpu_seconds": 3.743567
+      }
+    },
+    "resources_after": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184736,
+        "cpu_seconds": 3.883212
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185200,
+        "cpu_seconds": 3.773578
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 1,
+    "seconds": 5.639061327000036,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 17.733447856152278,
+    "p50_seconds": 0.05645316849995652,
+    "p95_seconds": 0.05701021565009796,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.05701021565009796,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.05041487130026326,
+    "workers": 2,
+    "workload_name": "blocking",
+    "trial": 2,
+    "resources_before": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184736,
+        "cpu_seconds": 3.8903309999999998
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185200,
+        "cpu_seconds": 3.7769899999999996
+      }
+    },
+    "resources_after": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184736,
+        "cpu_seconds": 3.976763
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185200,
+        "cpu_seconds": 3.794247
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 2,
+    "seconds": 2.979637134999848,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 33.56113361099089,
+    "p50_seconds": 0.05671712999992451,
+    "p95_seconds": 0.102603538899848,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.102603538899848,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.05027962329990714,
+    "workers": 2,
+    "workload_name": "blocking",
+    "trial": 1,
+    "resources_before": {
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185200,
+        "cpu_seconds": 3.801103
+      },
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184736,
+        "cpu_seconds": 3.9819459999999998
+      }
+    },
+    "resources_after": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184736,
+        "cpu_seconds": 4.029721
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 3.845885
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 2,
+    "seconds": 3.0724349779998192,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 32.547474793136494,
+    "p50_seconds": 0.05686447050015886,
+    "p95_seconds": 0.10218037320012172,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.10218037320012172,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.05092537225036267,
+    "workers": 2,
+    "workload_name": "blocking",
+    "trial": 2,
+    "resources_before": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184736,
+        "cpu_seconds": 4.037693
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 3.8466549999999997
+      }
+    },
+    "resources_after": {
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 3.891089
+      },
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184736,
+        "cpu_seconds": 4.090814
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 4,
+    "seconds": 2.6053284340000573,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 38.38287668264008,
+    "p50_seconds": 0.08473046200015233,
+    "p95_seconds": 0.17090747934967113,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.17090747934967113,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.09603883074962141,
+    "workers": 2,
+    "workload_name": "blocking",
+    "trial": 1,
+    "resources_before": {
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 3.897253
+      },
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184736,
+        "cpu_seconds": 4.097094
+      }
+    },
+    "resources_after": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184736,
+        "cpu_seconds": 4.149101
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 4,
+    "seconds": 2.597797998999795,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 38.494140051883186,
+    "p50_seconds": 0.10199209949996657,
+    "p95_seconds": 0.15424378035017977,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.15424378035017977,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.09603865839978425,
+    "workers": 2,
+    "workload_name": "blocking",
+    "trial": 2,
+    "resources_before": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184736,
+        "cpu_seconds": 4.156382
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 3.943185
+      }
+    },
+    "resources_after": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184736,
+        "cpu_seconds": 4.208577
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 3.9877839999999996
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 8,
+    "seconds": 2.603652726999826,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 38.407579844655174,
+    "p50_seconds": 0.2036945829997876,
+    "p95_seconds": 0.255009446900317,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.255009446900317,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.09713558850000481,
+    "workers": 2,
+    "workload_name": "blocking",
+    "trial": 1,
+    "resources_before": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184736,
+        "cpu_seconds": 4.216585
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 3.993635
+      }
+    },
+    "resources_after": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184736,
+        "cpu_seconds": 4.26445
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 4.03903
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 8,
+    "seconds": 2.5549646689996734,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 39.13948447637527,
+    "p50_seconds": 0.20374492600012672,
+    "p95_seconds": 0.2589014980499313,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.2589014980499313,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.09742398784985198,
+    "workers": 2,
+    "workload_name": "blocking",
+    "trial": 2,
+    "resources_before": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184736,
+        "cpu_seconds": 4.272817
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 4.040981
+      }
+    },
+    "resources_after": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184736,
+        "cpu_seconds": 4.319837
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 4.0887519999999995
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 1,
+    "seconds": 5.171768379000241,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 19.335746048884555,
+    "p50_seconds": 0.051603841500082126,
+    "p95_seconds": 0.05207806204991812,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.05207806204991812,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.0003244543002620047,
+    "workers": 2,
+    "workload_name": "offload",
+    "trial": 1,
+    "resources_before": {
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 4.0925709999999995
+      },
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184736,
+        "cpu_seconds": 4.332276
+      }
+    },
+    "resources_after": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184736,
+        "cpu_seconds": 4.435528
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 4.120644
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 1,
+    "seconds": 5.168685521000043,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 19.34727883786048,
+    "p50_seconds": 0.051575984499777405,
+    "p95_seconds": 0.052103161049990375,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.052103161049990375,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.00026441510010045006,
+    "workers": 2,
+    "workload_name": "offload",
+    "trial": 2,
+    "resources_before": {
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 4.123714
+      },
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184736,
+        "cpu_seconds": 4.441314
+      }
+    },
+    "resources_after": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184736,
+        "cpu_seconds": 4.550664
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 2,
+    "seconds": 2.6074778180000067,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 38.351237088069354,
+    "p50_seconds": 0.051975308499777384,
+    "p95_seconds": 0.05281696664987976,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.05281696664987976,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.0005923659998143192,
+    "workers": 2,
+    "workload_name": "offload",
+    "trial": 1,
+    "resources_before": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184736,
+        "cpu_seconds": 4.559703
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 4.143475
+      }
+    },
+    "resources_after": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184864,
+        "cpu_seconds": 4.629234
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 4.193849
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 2,
+    "seconds": 2.609017865000169,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 38.328599179597234,
+    "p50_seconds": 0.05201237100004619,
+    "p95_seconds": 0.05294827304985574,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.05294827304985574,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.00035240354970483156,
+    "workers": 2,
+    "workload_name": "offload",
+    "trial": 2,
+    "resources_before": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184864,
+        "cpu_seconds": 4.635961
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 4.197794
+      }
+    },
+    "resources_after": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184864,
+        "cpu_seconds": 4.706277
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 4.252338
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 4,
+    "seconds": 1.3123365540000123,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 76.1999653939374,
+    "p50_seconds": 0.05213051349983289,
+    "p95_seconds": 0.05461576484974558,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.05461576484974558,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.0007267955503903064,
+    "workers": 2,
+    "workload_name": "offload",
+    "trial": 1,
+    "resources_before": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184864,
+        "cpu_seconds": 4.711011
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 4.2604869999999995
+      }
+    },
+    "resources_after": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184864,
+        "cpu_seconds": 4.774450999999999
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 4.295777
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 4,
+    "seconds": 1.307589372000166,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 76.47660813198114,
+    "p50_seconds": 0.051999419999901875,
+    "p95_seconds": 0.05345446709993666,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.05345446709993666,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.0007526129497546206,
+    "workers": 2,
+    "workload_name": "offload",
+    "trial": 2,
+    "resources_before": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184864,
+        "cpu_seconds": 4.778739
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 4.300026
+      }
+    },
+    "resources_after": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184992,
+        "cpu_seconds": 4.833905
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 4.344901999999999
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 8,
+    "seconds": 0.7742250400001467,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 129.16141281090708,
+    "p50_seconds": 0.05241568900009952,
+    "p95_seconds": 0.09855581230008284,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.09855581230008284,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.0007775504998062386,
+    "workers": 2,
+    "workload_name": "offload",
+    "trial": 1,
+    "resources_before": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184992,
+        "cpu_seconds": 4.842485
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 4.348988
+      }
+    },
+    "resources_after": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184992,
+        "cpu_seconds": 4.900123
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 4.390421
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 8,
+    "seconds": 0.9672323740001048,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 103.38777184063647,
+    "p50_seconds": 0.05438847950017589,
+    "p95_seconds": 0.10141528484996343,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.10141528484996343,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": 0.0007295312999940504,
+    "workers": 2,
+    "workload_name": "offload",
+    "trial": 2,
+    "resources_before": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184992,
+        "cpu_seconds": 4.905968
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 4.395175
+      }
+    },
+    "resources_after": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 184992,
+        "cpu_seconds": 4.971579
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 4.422477
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 1,
+    "seconds": 3.550521830999969,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 28.164873998771046,
+    "p50_seconds": 0.03196219599999495,
+    "p95_seconds": 0.04858119839996106,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.04858119839996106,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": null,
+    "workers": 2,
+    "workload_name": "retrieval",
+    "trial": 1,
+    "resources_before": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 185632,
+        "cpu_seconds": 4.996981
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 185328,
+        "cpu_seconds": 4.424271
+      }
+    },
+    "resources_after": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 186272,
+        "cpu_seconds": 5.320524
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 1,
+    "seconds": 3.3269274270001006,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 30.0577641665512,
+    "p50_seconds": 0.030923922999818387,
+    "p95_seconds": 0.04333588900033192,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.04333588900033192,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": null,
+    "workers": 2,
+    "workload_name": "retrieval",
+    "trial": 2,
+    "resources_before": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 186272,
+        "cpu_seconds": 5.326006
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 186224,
+        "cpu_seconds": 4.467334
+      }
+    },
+    "resources_after": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 186272,
+        "cpu_seconds": 5.609761
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 186736,
+        "cpu_seconds": 4.529196
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 2,
+    "seconds": 2.262428559,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 44.200290701864326,
+    "p50_seconds": 0.04303971600006662,
+    "p95_seconds": 0.06709606949996212,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.06709606949996212,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": null,
+    "workers": 2,
+    "workload_name": "retrieval",
+    "trial": 1,
+    "resources_before": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 186272,
+        "cpu_seconds": 5.625113
+      }
+    },
+    "resources_after": {
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 187376,
+        "cpu_seconds": 4.691638
+      },
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 187040,
+        "cpu_seconds": 5.851578
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 2,
+    "seconds": 2.017600356999992,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 49.56382945366439,
+    "p50_seconds": 0.0378372920001766,
+    "p95_seconds": 0.05663808170024821,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.05663808170024821,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": null,
+    "workers": 2,
+    "workload_name": "retrieval",
+    "trial": 2,
+    "resources_before": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 187040,
+        "cpu_seconds": 5.859884
+      }
+    },
+    "resources_after": {
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 187376,
+        "cpu_seconds": 4.803483
+      },
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 187040,
+        "cpu_seconds": 6.118683
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 4,
+    "seconds": 1.7337492749998091,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 57.67846680138396,
+    "p50_seconds": 0.06288939399996707,
+    "p95_seconds": 0.10125051120007811,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.10125051120007811,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": null,
+    "workers": 2,
+    "workload_name": "retrieval",
+    "trial": 1,
+    "resources_before": {
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 187376,
+        "cpu_seconds": 4.812647
+      },
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 187040,
+        "cpu_seconds": 6.134134
+      }
+    },
+    "resources_after": {
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 187504,
+        "cpu_seconds": 4.989045
+      },
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 187040,
+        "cpu_seconds": 6.376341
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 4,
+    "seconds": 1.9350833359999342,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 51.67736093821822,
+    "p50_seconds": 0.06864174800011824,
+    "p95_seconds": 0.12452339779974861,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.12452339779974861,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": null,
+    "workers": 2,
+    "workload_name": "retrieval",
+    "trial": 2,
+    "resources_before": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 187040,
+        "cpu_seconds": 6.383745
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 187504,
+        "cpu_seconds": 4.992113000000001
+      }
+    },
+    "resources_after": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 187168,
+        "cpu_seconds": 6.600104
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 187504,
+        "cpu_seconds": 5.188422
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 8,
+    "seconds": 1.666203158999906,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 60.01669091782441,
+    "p50_seconds": 0.1258029064999846,
+    "p95_seconds": 0.21433824064997678,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.21433824064997678,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": null,
+    "workers": 2,
+    "workload_name": "retrieval",
+    "trial": 1,
+    "resources_before": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 187168,
+        "cpu_seconds": 6.61558
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 187504,
+        "cpu_seconds": 5.196218
+      }
+    },
+    "resources_after": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 187168,
+        "cpu_seconds": 6.818458000000001
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 187504,
+        "cpu_seconds": 5.408828
+      }
+    }
+  },
+  {
+    "requests": 100,
+    "concurrency": 8,
+    "seconds": 1.541370583999651,
+    "successes": 100,
+    "failures": 0,
+    "successful_rps": 64.87732479006661,
+    "p50_seconds": 0.11283216800006812,
+    "p95_seconds": 0.1757627390997186,
+    "p95_sample_count": 100,
+    "all_attempts_p95_seconds": 0.1757627390997186,
+    "workload": "closed-loop; request latency excludes time before a worker starts it",
+    "event_loop_lag_p95_seconds": null,
+    "workers": 2,
+    "workload_name": "retrieval",
+    "trial": 2,
+    "resources_before": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 187168,
+        "cpu_seconds": 6.824471
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 187504,
+        "cpu_seconds": 5.411739000000001
+      }
+    },
+    "resources_after": {
+      "235": {
+        "pid": 235,
+        "max_rss_kib": 187168,
+        "cpu_seconds": 7.046849
+      },
+      "234": {
+        "pid": 234,
+        "max_rss_kib": 187632,
+        "cpu_seconds": 5.589043
+      }
+    }
+  }
+]

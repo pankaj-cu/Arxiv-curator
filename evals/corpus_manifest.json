@@ -1,0 +1,11 @@
+{
+  "version": "772b8bada459bec1b729d3efbe66b814ef5f4c7b83f371591a1e1c5a55536be7",
+  "papers": 12,
+  "chunks": 328,
+  "question_count": 30,
+  "labels": "draft; partial relevance judgments",
+  "split": {
+    "dev": 20,
+    "heldout": 10
+  }
+}

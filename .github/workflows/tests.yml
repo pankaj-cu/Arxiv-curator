@@ -1,0 +1,40 @@
+name: Offline API and unit tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - run: uv sync --frozen --no-dev --no-install-project
+      - run: uv pip install pytest pytest-asyncio pytest-dotenv asgi-lifespan
+      - run: uv run --no-sync ./scripts/test.sh -q
+  search-integration:
+    runs-on: ubuntu-latest
+    services:
+      opensearch:
+        image: opensearchproject/opensearch:2.19.0
+        env:
+          discovery.type: single-node
+          DISABLE_SECURITY_PLUGIN: 'true'
+          DISABLE_INSTALL_DEMO_CONFIG: 'true'
+          OPENSEARCH_JAVA_OPTS: '-Xms512m -Xmx512m'
+        ports:
+          - 9200:9200
+        options: >-
+          --health-cmd "curl -fs http://localhost:9200/_cluster/health"
+          --health-interval 10s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - run: uv sync --frozen --no-dev --no-install-project
+      - run: uv pip install pytest pytest-asyncio pytest-dotenv
+      - run: uv run --no-sync python -m pytest -p pytest_asyncio.plugin -p pytest_dotenv.plugin tests/integration/test_evidence_search.py -q
+        env:
+          RUN_SEARCH_INTEGRATION: '1'
+          OPENSEARCH__HOST: 'http://localhost:9200'
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'

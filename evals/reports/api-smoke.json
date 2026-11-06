@@ -1,0 +1,31 @@
+{
+  "health": {
+    "status": "ok"
+  },
+  "first_answer": {
+    "seconds": 1.373369829999774,
+    "citation_status": "valid",
+    "cache_hit": false,
+    "trace_id": "d1ad125a9ebfb547ab0d38bff735e54f"
+  },
+  "repeated_answer": {
+    "seconds": 0.07254412199972649,
+    "citation_status": "valid",
+    "cache_hit": true,
+    "trace_id": "1c7c346f7a7f5cf66679c0635afa452e"
+  },
+  "evidence_lookup": "passed",
+  "stream": {
+    "seconds": 2.084118816999762,
+    "first_text_seconds": 1.4701734209997994,
+    "citation_status": "valid",
+    "cache_hit": false,
+    "trace_id": "1afad664cc33f763405d0b78f004ac73"
+  },
+  "agent": {
+    "seconds": 3.5958464069999536,
+    "citation_status": "valid",
+    "cache_hit": false,
+    "trace_id": "f313023acb5a9b9bc53d76197c969d06"
+  }
+}
