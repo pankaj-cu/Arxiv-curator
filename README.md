@@ -95,6 +95,8 @@ The answer is grounded in retrieved passages and includes paper source URLs. Que
 
 ## Code map
 
+For the engineering practices you can reuse in other applications—module boundaries, dependency injection, transactions, testing, concurrency, and delivery—read [SOFTWARE_ENGINEERING_PLAYBOOK.md](SOFTWARE_ENGINEERING_PLAYBOOK.md). It includes a small expense-approval example and an explicit review of practices in this repository that should be improved.
+
 | Area | Start here |
 | --- | --- |
 | Service composition and configuration | [`compose.yml`](compose.yml), [`src/config.py`](src/config.py), [`src/main.py`](src/main.py) |
@@ -113,3 +115,9 @@ Use `docker compose ps` to check service health and `docker compose logs --tail=
 
 For a step-by-step first run, use [RUN_GUIDE.md](RUN_GUIDE.md). For Codespace ports, networking, and resource notes, use [CODESPACES.md](CODESPACES.md).
 
+
+## Evaluation and evidence
+
+Answers now cite retrieved passages with `[E1]` labels and expandable excerpts in Gradio. The API validates that each label refers to evidence supplied for that answer. Citation records distinguish identity validity from semantic claim support, which remains unassessed until reviewed. Inspect a current passage through `GET /api/v1/hybrid-search/evidence/{evidence_id}?arxiv_id={paper-id}`.
+
+The [evaluation guide](evals/README.md) covers frozen evidence, BM25/hybrid/agentic comparisons, MRR/Recall/nDCG, human answer review, failure tests, and one/two-worker experiments. Run the offline checks with `./scripts/test-container.sh -q`; use `--ingestion` for parser/metadata checks in the Airflow image. [Recorded validation](evals/reports/VALIDATION.md) includes the performance measurements and remaining quality-review work. The 30-question pilot currently has draft, partial relevance labels; its scores are provisional.

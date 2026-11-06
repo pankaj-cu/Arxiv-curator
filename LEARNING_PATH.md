@@ -1,5 +1,7 @@
 # Start here: what this project does
 
+To study the software engineering independently of the research-paper domain, use [SOFTWARE_ENGINEERING_PLAYBOOK.md](SOFTWARE_ENGINEERING_PLAYBOOK.md). It covers reusable coding and testing patterns, a worked example in another domain, and the limitations of the current implementation.
+
 This project is a research-paper assistant. It collects new arXiv papers, reads their PDFs, makes them searchable, and answers questions using passages from those papers. RAG means **retrieval-augmented generation**: retrieve relevant text first, then give that text to an AI model to write an answer.
 
 One paper travels through the system like this:
@@ -126,3 +128,17 @@ Read `src/routers/ping.py`, `src/dependencies.py`, `scripts/check_network.sh`, a
 **Checkpoint:** Give a five-minute explanation of the system from ingestion to answer, then answer: “What papers can it answer from?”, “Why both PostgreSQL and OpenSearch?”, “What happens when parsing fails?”, “Why Redis?”, “Why Langfuse?”, and “How do worker processes differ from async tasks?”
 
 The full-stack notebook is the executable companion for this running Gemini stack. Older notebooks under `notebooks/week1` through `notebooks/week7` can provide extra background, but some cells describe an earlier provider and configuration. Check imports and endpoints before running them; use the current source files above when they disagree.
+
+## Experiments for the evaluation and reliability upgrades
+
+Follow these after you can explain a normal uncached request. Commands and recorded results are in [the evaluation guide](evals/README.md) and [validation report](evals/reports/VALIDATION.md).
+
+1. **Evidence identity:** Read `src/services/evidence.py`. Ask a question, find an `[E1]` record, and resolve it through the evidence endpoint. Explain why changing text or paper version changes its ID while changing OpenSearch's document ID does not.
+2. **Ranking quality:** Read `evals/metrics.py` and its hand-calculated tests. Calculate MRR/Recall/nDCG for a relevant passage at rank three yourself. Compare BM25/hybrid using the same snapshot; identify one useful but unjudged passage before interpreting the pilot scores.
+3. **Citation support:** Open `evals/local/REVIEW_WORKSHEET.md`. Check an expected fact and the generated claim against the actual excerpt. Explain how a citation can be valid while failing to support the attached claim. Leave support unassessed until reviewed.
+4. **Async and cancellation:** Read `src/services/async_io.py` and `test_async_io.py`. Follow the semaphore, `to_thread`, `shield`, and cancellation test. Predict what happens when a client disconnects while OpenSearch is still waiting on its socket.
+5. **Failures:** Read the exact API assertions in `tests/api/routers/test_ask.py`. Distinguish a Redis failure, embedding fallback, search outage, empty evidence, generation error, quota error, and cut-off stream. Run the tests; no live service needs to be broken.
+6. **Concurrency:** Run the bounded matrix when resource headroom permits. Compare the blocking/offload cells with one worker first, then two. Explain why a faster controlled test does not establish a faster Gemini model or better answer quality.
+7. **Agent accounting:** Inspect `retrieval_rounds` and the final `evidence_ids`. Compare final-context ranking with cumulative coverage and count guardrail/grading/rewrite calls in usage. Read the saved provider failures as part of the result.
+
+The cache now uses async Redis. API/agent OpenSearch reads use bounded thread offload, so study that code when looking for the relationship between blocking libraries and async routes. Final acceptance still requires reviewed labels/answers, the paused agent cases, and a held-out evaluation after development decisions are locked.

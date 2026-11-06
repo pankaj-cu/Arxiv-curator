@@ -106,3 +106,18 @@ This stops the containers but keeps the named volumes containing databases, inde
 Do **not** use `docker compose down -v` unless you intend to erase the project's Docker volumes and re-ingest papers. If you change API keys in `.env`, recreate the containers that read them; `docker compose up -d --force-recreate` is a straightforward way to apply all changed settings. Keep the same `.env` when restarting existing volumes.
 
 For deeper Codespace-specific troubleshooting, network repair, ports, and worker experiments, see [CODESPACES.md](CODESPACES.md). To learn what each part does, see [LEARNING_PATH.md](LEARNING_PATH.md).
+
+## Check the upgraded API and evaluate it
+
+After starting the stack, use the existing images for tests:
+
+```bash
+./scripts/test-container.sh -q
+./scripts/test-container.sh --ingestion -q
+```
+
+Open Gradio and ask about an indexed paper. During streaming, citations are provisional; after completion, expand the cited excerpts and check whether they support the answer. In FastAPI docs inspect `citation_status`, `abstained`, `cache_hit`, `fallback`, `usage`, and `trace_id`. A valid label establishes passage identity; claim support still requires review.
+
+If only mounted Python source changed, apply it with `docker compose restart api gradio telegram`; no image rebuild is required. Dependency or Dockerfile changes still need `./scripts/start.sh --build`.
+
+For evaluation commands, quota/cost controls, the local frozen corpus, and performance reproduction, follow [evals/README.md](evals/README.md). Provider evaluation is an explicit paid operation; offline tests use mocked dependencies. Raw corpus/runs stay local and ignored by Git. A fresh clone requires the matching corpus artifact or new labels for its own snapshot.
