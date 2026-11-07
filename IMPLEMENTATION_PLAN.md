@@ -1,23 +1,45 @@
 # RAG quality, citations, and reliability implementation plan
 
-Status: core implementation and local validation delivered on 2026-11-06; final quality acceptance remains pending. Changes are local and uncommitted.
+Status: implementation delivered; held-out execution completed on 2026-11-07 (30/30 successful latest cases, 32 total attempts retaining two quota failures). Qualitative review is user-confirmed; the pilot MRR reference remains unmet and an earlier grading failure remains unexplained. Implementation through `14f0c74` is pushed; subsequent fixes/tests/reports remain local.
+
+See [the automated follow-up](evals/reports/completion/CHECKPOINT.md) for the latest test results, CI verification, and unresolved limitations. Human review was initially deferred; the user later requested an assumed-review scenario for the held-out pilot. Actual semantic scores remain unknown.
+
+## Held-out execution completion — 7 November 2026
+
+[Completed evaluation](evals/reports/heldout/completion-20261107/RESULTS.md): the four outstanding cases succeeded. All 30 combinations now have successful latest results; the two earlier quota failures remain recorded. Citation-identity and expected-absent abstention checks pass on latest results. Each strategy remains below its development MRR reference, so the declared pilot screen is not passed. The updates below preserve the earlier run history.
+
+## Held-out pilot update
+
+At the user's instruction, proceeded using an assumed-review scenario. [Held-out results](evals/reports/heldout/RESULTS.md): all 10 questions completed BM25/hybrid retrieval; generation stopped after 10 successes and a Gemini rate-limit failure (11 of 30 planned cases attempted). Acceptance is not passed. Labels and semantic scores were not fabricated. The split is now consumed. Fixed SDK typed-rate-limit classification with offline regression coverage; remaining live generation requires quota.
+
+## Key-rotation continuation
+
+[Continuation](evals/reports/heldout/continuation/RESULTS.md): verified the new key, completed 16 additional cases, then stopped on another correctly classified 429. Held-out first-attempt coverage is now 26 successes, two failures, and two unattempted cases. A repeatable headless browser journey passed five UI/stream/citation/error checks with a controlled backend. Fresh PDF-to-search coverage also passed for a new 22-page paper (30 indexed passages), including its appearance in the live Gradio UI after refresh. Two longer PDFs were policy-skipped and retained as metadata only. Live generation acceptance remains incomplete.
+
+## Telegram delivery update
+
+Real answer delivery is verified: the user received the XStack answer, citation excerpts, source links, and support disclaimer. Bot-originated search and answer requests both returned HTTP 200. See [delivery evidence](evals/reports/telegram-delivery.json). The separate search reply was not user-confirmed. Older checkpoint entries below retain the historical test scope.
+
+## User review confirmation
+
+The repository owner confirmed checking the answers and finding them satisfactory. Qualitative human review is therefore user-confirmed rather than merely assumed. See [confirmation](evals/reports/human-review-confirmation.json). Per-answer counts and question/strategy scope were not supplied, so numerical correctness, faithfulness, citation-support, and completeness scores remain uncomputed; individual relevance labels are unchanged.
 
 ## Progress checkpoint
 
 | Area | Delivered | Remaining acceptance |
 | --- | --- | --- |
-| Baseline and harness | Original failures/baseline saved; strict API fixtures; offline network guard; 153 API/unit + 15 ingestion + 1 isolated OpenSearch checks passed | Confirm GitHub CI after pushing |
+| Baseline and harness | Original failures/baseline saved; strict API fixtures; offline network guard; 163 API/unit (latest offline suite) + 15 ingestion + 1 isolated OpenSearch checks passed | Both GitHub CI jobs passed on `14f0c74`; latest local changes await CI |
 | Frozen corpus and labels | 12 papers / 328 chunks; manifest and stable IDs; 30 draft questions; readable evidence worksheet | Human label approval and broader relevance coverage; retain the matching corpus artifact |
-| Evaluation | BM25/hybrid completed 20 development cases each; agent attempted 15 unique cases; metrics, per-question records, usage and review/report tools | Agent continuation stopped on provider 429: five cases unattempted and one failed final attempt; reviewed quality/cost scoring and held-out run remain pending |
-| Citations | JSON/SSE/agent/cache evidence contract; Gradio excerpts; Telegram formatting; bounded evidence lookup and stale-ID handling | Human claim-support review; no automatic semantic-verification claim |
+| Evaluation | BM25/hybrid completed 20 development cases each; agent completed all 20 development cases (latest attempts); metrics, per-question records, usage and review/report tools | 23 total agent attempts retain three failures; one grading failure remains unexplained despite a successful alternate-path rerun. Held-out execution now complete: 30 successful latest cases across 32 attempts; pilot MRR reference unmet, numerical semantic scores not supplied |
+| Citations | JSON/SSE/agent/cache evidence contract; Gradio excerpts; Telegram formatting; bounded evidence lookup and stale-ID handling | Qualitative user review confirmed; per-answer support counts not supplied; no automatic semantic-verification claim |
 | Async and reliability | Async Redis; four bounded OpenSearch slots per worker; cancellation/deadline tests; correct fallback/error contracts; matching category filters | Production-scale load and provider reliability remain environment dependent |
-| Performance and delivery | 4,800-request one/two-worker matrix with zero failures; comparable API probe; live API/cache/SSE/agent/trace checks; CI configuration and reproduction/learning guides | A new real PDF ingestion run and real Telegram message were not performed; human final quality acceptance remains open |
+| Performance and delivery | 4,800-request one/two-worker matrix with zero failures; comparable API probe; live API/cache/SSE/agent/trace checks; CI configuration and reproduction/learning guides | Fresh eligible PDF, browser, live corpus list, and real Telegram answer verified; ranking screen not passed, no numerical semantic certification |
 
 See [evals/reports/VALIDATION.md](evals/reports/VALIDATION.md) for conditions, measurements, limitations, and the final test checkpoint, and [evals/README.md](evals/README.md) for commands. The earlier usage-limit interruption is resolved; this checkpoint supersedes the earlier 29-test status.
 
 The live API smoke measured an uncached answer at 1.373 s, cached answer at 0.073 s, and streamed first text at 1.470 s. These are individual observations. The controlled one-worker/concurrency-four test showed roughly 20 versus 76 requests/s for blocking versus offloaded 50 ms dependencies. Do not attribute Gemini speed or final answer quality to that controlled result.
 
-Citation validity currently means a cited passage was supplied. Semantic support remains explicitly `not_assessed`. All 30 labels remain draft; final correctness, faithfulness, citation-support, and abstention scores are unknown until reviewed. Provider server/rate-limit failures are retained, and paid evaluation was stopped rather than retried until clean.
+Citation validity currently means a cited passage was supplied. Semantic support remains explicitly `not_assessed`. All 30 labels remain draft; final correctness, faithfulness, citation-support, and abstention scores are unknown until reviewed. All failed attempts are retained. The follow-up completed development execution coverage; a grading failure on q30 was not reproduced on a single diagnostic rerun and remains unexplained.
 
 ## Outcome
 

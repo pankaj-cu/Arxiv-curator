@@ -1,0 +1,202 @@
+{
+  "health": {
+    "status": "ok",
+    "version": "0.1.0",
+    "environment": "development",
+    "service_name": "rag-api",
+    "services": {
+      "database": {
+        "status": "healthy",
+        "message": "Connected successfully"
+      },
+      "opensearch": {
+        "status": "healthy",
+        "message": "Index 'arxiv-papers-chunks' with 717 documents"
+      },
+      "gemini": {
+        "status": "healthy",
+        "message": "Gemini model available: gemini-3.5-flash-lite"
+      }
+    }
+  },
+  "first_answer": {
+    "seconds": 0.023407750000842498,
+    "query": "How many tasks and suites does LIBERO-PeRM introduce?",
+    "answer": "LIBERO-PeRM introduces five distinct task suites that collectively comprise a total of 312 tasks [E1, E2]. These suites\u2014namely LIBERO-SinglePref, LIBERO-PrefScale, LIBERO-PrefConflict, LIBERO-PrefCompose, and LIBERO-ComprePref\u2014are designed to evaluate various aspects of personalized robotic manipulation and preference learning [E2].",
+    "sources": [
+      "https://arxiv.org/pdf/2610.22372v1.pdf"
+    ],
+    "chunks_used": 3,
+    "search_mode": "bm25",
+    "citations": [
+      {
+        "label": "E2",
+        "evidence_id": "ev_d7a39d404b7eba651c04465f",
+        "chunk_id": "kHl5WaEBSxA5aXQ64EcG",
+        "arxiv_id": "2610.22372v1",
+        "title": "LIBERO-PeRM: Benchmarking Personalized Robotic Manipulation",
+        "excerpt": "LIBERO-PeRM: Benchmarking Personalized Robotic Manipulation\n\nAbstract: Personalization is essential for general-purpose robots to transition into household environments and achieve true practicality. While general robotic manipulation has been extensively studied, personalized robotic manipulation (PeRM) lacks a controlled benchmark for separating task completion from preference satisfaction. We introduce LIBERO-PeRM, a benchmark for preference learning in embodied agents. LIBERO-PeRM studies five questions: 1) how policies follow preferences in zero-shot settings; 2) how they learn single preferences from demonstrations; 3) how efficiently they acquire preferences as demonstrations increase; 4) how learned preferences generalize across layouts and tasks; and 5) how policies compose preferences and behave under conflicts. We propose a controlled formulation and taxonomy of observable preferences in simulation, covering motion, skill, and user-profile choices. This formulation is restricted to language-expressible preferences that can be instantiated in LIBERO without changing the task goal, evaluated automatically, and reused across tasks. Building on LIBERO, our procedural pipeline generates paired demonstrations with and without preferences. We create five task suites (312 tasks) with high-quality demonstrations, rich metadata, and preference-satisfaction metrics. Experiments show that current VLA policies struggle with zero-shot personalization, while SFT makes preferences learnable. Mixed training achieves better no-preference retention than sequential adaptation and improves performance with contextual prompts compared with preference-only training, but can weaken motion-preference learning; preference generalization, decomposition, and conflict handling remain difficult. The code, datasets, and demos can be found on the project website: https://libero-perm.github.io/.\n\nSection: 3.3 Task Suites\n\nUsing the pipeline above, we generate five task suites: LIBERO-SinglePref, LIBERO-PrefScale, LIBERO-PrefConflict, LIBERO-PrefCompose, and LIBERO-ComprePref. We follow LIBERO terminology and call the inseparable combination of a task instruction, scene layout, and task-goal condition a mission . A LIBERO-PeRM task pairs one mission with one preference condition, which may be a specified preference or no preference; the 312 tasks include both preferenceconditioned and no-preference tasks (see Figure 2(b) for the proportions), with more than 100 trajectories per task on average and 40.8K rollout episodes in total. Randomized initial object positions, paraphrased instructions, and repeated executions increase rollout diversity but do not create additional tasks. The release prioritizes quality-controlled coverage over claiming the largest trajectory count; the procedural pipeline can extend it with more initial states and missions. Figure 2(ac) shows distributions over preference instances, task suites, and preference types, including nopreference tasks for comparison. Figure 2(d) shows that episode horizons and trajectory fluency remain comparable to LIBERO. Each suite isolates a core capability for personalized manipulation, as summarized in Figure 1.\n6\nLIBERO-SinglePref. This suite evaluates single-preference learning and execution. It contains 100 tasks and serves as the foundation for evaluating personalization. LIBERO-PrefScale. This suite evaluates how preference learning scales across demonstrations, tasks, and layouts. It supports controlled analysis of preference acquisition and generalization across tasks and layouts. It contains 100 tasks. LIBERO-PrefConflict. This suite evaluates policy behavior when preferences conflict with other preferences or with the task goal. Preference-preference conflicts pair the same layout and task with mutually conflicting single preferences, while task-preference conflicts pair no-preference task data with task-incompatible preference data. It contains 48 tasks. LIBERO-PrefCompose. This suite evaluates multi-preference learning and preference composition in a controlled two-preference setting. For each aligned layout-task pair, it provides four conditions: no preference, P A , P B , and P A + P B , enabling controlled comparisons for composition and multi-preference learning. It contains 64 tasks. LIBERO-ComprePref. This suite rewrites prompts over tasks from the other suites so the preference must be inferred from contextual language rather than read from a separate explicit field. It includes explicit task-preference mixtures, where key preference words are preserved, and implicit preference reasoning, where contextual cues imply the preference without naming it. For example, 'Put both the alphabet soup and the cream cheese box in the basket. Preference: speed up' becomes 'Put both the alphabet soup and the cream cheese box in the basket. Guests will use them immediately.' Similarly, 'Pick the mug by its handle' is conveyed as 'The mug just came out of the microwave-the body is too hot to touch. ' ComprePref reuses existing tasks, so its contextual prompts do not add to the 312-task count or the base-suite counts in Figure 2(a). Appendix E gives a worked example; Appendix G describes the release and maintenance plan.",
+        "section": "3.3 Task Suites",
+        "source": "https://arxiv.org/pdf/2610.22372v1.pdf",
+        "validity": "valid",
+        "support": "not_assessed"
+      }
+    ],
+    "invalid_citations": [],
+    "citation_status": "valid",
+    "evidence_ids": [
+      "ev_769cc71cc02caf06748cd520",
+      "ev_d7a39d404b7eba651c04465f",
+      "ev_3f2447c6a9afc2fe09b8bd3d"
+    ],
+    "evidence_scores": [],
+    "abstained": false,
+    "fallback": false,
+    "cache_hit": true,
+    "usage": {},
+    "trace_id": "028c2d4469679440c929d840fbeb9f9a"
+  },
+  "repeated_answer": {
+    "seconds": 0.1321321449995594,
+    "query": "How many tasks and suites does LIBERO-PeRM introduce?",
+    "answer": "LIBERO-PeRM introduces five distinct task suites that collectively comprise a total of 312 tasks [E1, E2]. These suites\u2014namely LIBERO-SinglePref, LIBERO-PrefScale, LIBERO-PrefConflict, LIBERO-PrefCompose, and LIBERO-ComprePref\u2014are designed to evaluate various aspects of personalized robotic manipulation and preference learning [E2].",
+    "sources": [
+      "https://arxiv.org/pdf/2610.22372v1.pdf"
+    ],
+    "chunks_used": 3,
+    "search_mode": "bm25",
+    "citations": [
+      {
+        "label": "E2",
+        "evidence_id": "ev_d7a39d404b7eba651c04465f",
+        "chunk_id": "kHl5WaEBSxA5aXQ64EcG",
+        "arxiv_id": "2610.22372v1",
+        "title": "LIBERO-PeRM: Benchmarking Personalized Robotic Manipulation",
+        "excerpt": "LIBERO-PeRM: Benchmarking Personalized Robotic Manipulation\n\nAbstract: Personalization is essential for general-purpose robots to transition into household environments and achieve true practicality. While general robotic manipulation has been extensively studied, personalized robotic manipulation (PeRM) lacks a controlled benchmark for separating task completion from preference satisfaction. We introduce LIBERO-PeRM, a benchmark for preference learning in embodied agents. LIBERO-PeRM studies five questions: 1) how policies follow preferences in zero-shot settings; 2) how they learn single preferences from demonstrations; 3) how efficiently they acquire preferences as demonstrations increase; 4) how learned preferences generalize across layouts and tasks; and 5) how policies compose preferences and behave under conflicts. We propose a controlled formulation and taxonomy of observable preferences in simulation, covering motion, skill, and user-profile choices. This formulation is restricted to language-expressible preferences that can be instantiated in LIBERO without changing the task goal, evaluated automatically, and reused across tasks. Building on LIBERO, our procedural pipeline generates paired demonstrations with and without preferences. We create five task suites (312 tasks) with high-quality demonstrations, rich metadata, and preference-satisfaction metrics. Experiments show that current VLA policies struggle with zero-shot personalization, while SFT makes preferences learnable. Mixed training achieves better no-preference retention than sequential adaptation and improves performance with contextual prompts compared with preference-only training, but can weaken motion-preference learning; preference generalization, decomposition, and conflict handling remain difficult. The code, datasets, and demos can be found on the project website: https://libero-perm.github.io/.\n\nSection: 3.3 Task Suites\n\nUsing the pipeline above, we generate five task suites: LIBERO-SinglePref, LIBERO-PrefScale, LIBERO-PrefConflict, LIBERO-PrefCompose, and LIBERO-ComprePref. We follow LIBERO terminology and call the inseparable combination of a task instruction, scene layout, and task-goal condition a mission . A LIBERO-PeRM task pairs one mission with one preference condition, which may be a specified preference or no preference; the 312 tasks include both preferenceconditioned and no-preference tasks (see Figure 2(b) for the proportions), with more than 100 trajectories per task on average and 40.8K rollout episodes in total. Randomized initial object positions, paraphrased instructions, and repeated executions increase rollout diversity but do not create additional tasks. The release prioritizes quality-controlled coverage over claiming the largest trajectory count; the procedural pipeline can extend it with more initial states and missions. Figure 2(ac) shows distributions over preference instances, task suites, and preference types, including nopreference tasks for comparison. Figure 2(d) shows that episode horizons and trajectory fluency remain comparable to LIBERO. Each suite isolates a core capability for personalized manipulation, as summarized in Figure 1.\n6\nLIBERO-SinglePref. This suite evaluates single-preference learning and execution. It contains 100 tasks and serves as the foundation for evaluating personalization. LIBERO-PrefScale. This suite evaluates how preference learning scales across demonstrations, tasks, and layouts. It supports controlled analysis of preference acquisition and generalization across tasks and layouts. It contains 100 tasks. LIBERO-PrefConflict. This suite evaluates policy behavior when preferences conflict with other preferences or with the task goal. Preference-preference conflicts pair the same layout and task with mutually conflicting single preferences, while task-preference conflicts pair no-preference task data with task-incompatible preference data. It contains 48 tasks. LIBERO-PrefCompose. This suite evaluates multi-preference learning and preference composition in a controlled two-preference setting. For each aligned layout-task pair, it provides four conditions: no preference, P A , P B , and P A + P B , enabling controlled comparisons for composition and multi-preference learning. It contains 64 tasks. LIBERO-ComprePref. This suite rewrites prompts over tasks from the other suites so the preference must be inferred from contextual language rather than read from a separate explicit field. It includes explicit task-preference mixtures, where key preference words are preserved, and implicit preference reasoning, where contextual cues imply the preference without naming it. For example, 'Put both the alphabet soup and the cream cheese box in the basket. Preference: speed up' becomes 'Put both the alphabet soup and the cream cheese box in the basket. Guests will use them immediately.' Similarly, 'Pick the mug by its handle' is conveyed as 'The mug just came out of the microwave-the body is too hot to touch. ' ComprePref reuses existing tasks, so its contextual prompts do not add to the 312-task count or the base-suite counts in Figure 2(a). Appendix E gives a worked example; Appendix G describes the release and maintenance plan.",
+        "section": "3.3 Task Suites",
+        "source": "https://arxiv.org/pdf/2610.22372v1.pdf",
+        "validity": "valid",
+        "support": "not_assessed"
+      }
+    ],
+    "invalid_citations": [],
+    "citation_status": "valid",
+    "evidence_ids": [
+      "ev_769cc71cc02caf06748cd520",
+      "ev_d7a39d404b7eba651c04465f",
+      "ev_3f2447c6a9afc2fe09b8bd3d"
+    ],
+    "evidence_scores": [],
+    "abstained": false,
+    "fallback": false,
+    "cache_hit": true,
+    "usage": {},
+    "trace_id": "4735a0ee556d899918c016f79e4ca37f"
+  },
+  "evidence_lookup": "passed",
+  "stream": {
+    "seconds": 0.011006953000105568,
+    "first_text_seconds": null,
+    "done": true,
+    "query": "What are Narrow Decision Models?",
+    "answer": "Narrow Decision Models (NDMs) are a type of System-1 architecture designed to answer typed questions about a state using calibrated probabilities rather than generating text [E1, E2]. They share the same interface as general-purpose System One models like Jev, offering three types of questions: choosing among natural language options (Choice), placing a state on an ordered scale (Score), and judging a yes/no statement (Noul) [E1, E2]. \n\nUnlike general-purpose hosted services, an NDM is specifically trained for the decisions of a single organization, is small enough to run on the organization's own infrastructure, and features an open architecture with testable properties [E1]. The state processed by an NDM can consist of any text or structured record regarding which decisions are made\u2014such as court communications and their metadata [E1, E2]. \n\nThe underlying architecture serializes requests as a prefix tree (incorporating the state, questions, and options) and utilizes a bidirectional encoder under a block attention mask with logical positions [E1]. By construction, this ensures that each answer is independent of other asked questions and invariant to the order of its options [E1]. NDMs are trained using proper scoring rules through a curriculum, incorporating calibration, abstention, and decisions composed by rubrics [E1].",
+    "sources": [
+      "https://arxiv.org/pdf/2610.25553v1.pdf"
+    ],
+    "chunks_used": 3,
+    "search_mode": "hybrid",
+    "citations": [
+      {
+        "label": "E1",
+        "evidence_id": "ev_aea3cbd8989e617a803dfc9a",
+        "chunk_id": "9XmBWaEBSxA5aXQ6o0cF",
+        "arxiv_id": "2610.25553v1",
+        "title": "Narrow Decision Models: A System-1 Architecture for Calibrated, Typed Decisions",
+        "excerpt": "Narrow Decision Models: A System-1 Architecture for Calibrated, Typed Decisions\n\nAbstract: System One models, introduced with TypeSafe's Jev, answer typed questions about a state with calibrated probabilities instead of generated text: choosing among options described in natural language (Choice), placing the state on an ordered scale (Score), or judging a yes/no statement (Noul). Jev is general-purpose: one set of weights, served as an API and adapted to a domain only through the request. We study the other end of the design space. A Narrow Decision Model (NDM) offers the same interface but is trained for the decisions of one organization, is small enough to run on its own infrastructure, and has an open architecture whose properties can be stated and tested. The state can be any text or structured record about which decisions are made; our running case is the routing of court communications. The architecture serializes a request as a prefix tree (the state, then each question, then each option) and runs a bidirectional encoder under a block attention mask with logical positions, so that each answer is, by construction, invariant to the order of its options and independent of the other questions asked. Routing through an organization chart is a composition of Choice decisions with an explicit \"none of these\" option. We describe training with proper scoring rules through a curriculum, calibration and abstention, decisions composed by rubrics, and a protocol that accepts or rejects the mechanism before held-out data is opened. A minimal validation on public and fictitious data shows that the invariances hold to rounding in a trained model, that a small instance routes on organization charts it has never seen well above lexical retrieval, and that, at equal compute, the block architecture reaches a lower loss than a pairwise cross-encoder. A first instance trained on real legal documents agrees with the LLM classifier in production on 91% of held-out documents.\n\nthem per question type and add the safeguards that a decision component needs (bounded temperatures, abstention priors, domain temperature as a secondary report). Strictly proper scoring rules have also been used as training objectives for language generation [38]; here they are the whole objective, because the output is a distribution over a closed set. Encoders. The backbone builds on bidirectional encoders [10] and their modern long-context, multilingual successors [27, 46], with rotary positions [39], which make logical positions inexpensive. System 1 and System 2. The distinction between fast, automatic and slow, deliberate processing [21] has motivated proposals for deliberate, attention-based reasoning in deep learning [5], and gave System One models their name [41]. NDM s sit at the fast end: they are meant to be the fast component, with the calibration and abstention that let a slower component, or a person, be called only when needed.",
+        "section": "11 Related work (Part 3)",
+        "source": "https://arxiv.org/pdf/2610.25553v1.pdf",
+        "validity": "valid",
+        "support": "not_assessed"
+      }
+    ],
+    "invalid_citations": [],
+    "citation_status": "valid",
+    "evidence_ids": [
+      "ev_aea3cbd8989e617a803dfc9a",
+      "ev_84c7694ce00be43b0f0538e5",
+      "ev_3def5aa1ebfe8ff4d53279b5"
+    ],
+    "evidence_scores": [],
+    "abstained": false,
+    "fallback": false,
+    "cache_hit": true,
+    "usage": {},
+    "trace_id": "65c352e26a1eaa1aa72a070be2c0e602"
+  },
+  "agent": {
+    "seconds": 6.9064632029994755,
+    "query": "How many tasks and suites does LIBERO-PeRM introduce?",
+    "answer": "Based on the provided papers, LIBERO-PeRM introduces **five task suites** containing a total of **312 tasks** [E1, E2, E3]. \n\nThe five task suites are [E2]:\n1. **LIBERO-SinglePref** (100 tasks) [E2]\n2. **LIBERO-PrefScale** (100 tasks) [E2]\n3. **LIBERO-PrefConflict** (48 tasks) [E2]\n4. **LIBERO-PrefCompose** (64 tasks) [E2]\n5. **LIBERO-ComprePref** (rewrites prompts over tasks from the other suites and does not add to the base 312-task count) [E2]",
+    "sources": [
+      "https://arxiv.org/pdf/2610.22372v1.pdf"
+    ],
+    "chunks_used": 3,
+    "search_mode": "bm25",
+    "citations": [
+      {
+        "label": "E2",
+        "evidence_id": "ev_d7a39d404b7eba651c04465f",
+        "chunk_id": "kHl5WaEBSxA5aXQ64EcG",
+        "arxiv_id": "2610.22372v1",
+        "title": "LIBERO-PeRM: Benchmarking Personalized Robotic Manipulation",
+        "excerpt": "LIBERO-PeRM: Benchmarking Personalized Robotic Manipulation\n\nAbstract: Personalization is essential for general-purpose robots to transition into household environments and achieve true practicality. While general robotic manipulation has been extensively studied, personalized robotic manipulation (PeRM) lacks a controlled benchmark for separating task completion from preference satisfaction. We introduce LIBERO-PeRM, a benchmark for preference learning in embodied agents. LIBERO-PeRM studies five questions: 1) how policies follow preferences in zero-shot settings; 2) how they learn single preferences from demonstrations; 3) how efficiently they acquire preferences as demonstrations increase; 4) how learned preferences generalize across layouts and tasks; and 5) how policies compose preferences and behave under conflicts. We propose a controlled formulation and taxonomy of observable preferences in simulation, covering motion, skill, and user-profile choices. This formulation is restricted to language-expressible preferences that can be instantiated in LIBERO without changing the task goal, evaluated automatically, and reused across tasks. Building on LIBERO, our procedural pipeline generates paired demonstrations with and without preferences. We create five task suites (312 tasks) with high-quality demonstrations, rich metadata, and preference-satisfaction metrics. Experiments show that current VLA policies struggle with zero-shot personalization, while SFT makes preferences learnable. Mixed training achieves better no-preference retention than sequential adaptation and improves performance with contextual prompts compared with preference-only training, but can weaken motion-preference learning; preference generalization, decomposition, and conflict handling remain difficult. The code, datasets, and demos can be found on the project website: https://libero-perm.github.io/.\n\nSection: 3.3 Task Suites\n\nUsing the pipeline above, we generate five task suites: LIBERO-SinglePref, LIBERO-PrefScale, LIBERO-PrefConflict, LIBERO-PrefCompose, and LIBERO-ComprePref. We follow LIBERO terminology and call the inseparable combination of a task instruction, scene layout, and task-goal condition a mission . A LIBERO-PeRM task pairs one mission with one preference condition, which may be a specified preference or no preference; the 312 tasks include both preferenceconditioned and no-preference tasks (see Figure 2(b) for the proportions), with more than 100 trajectories per task on average and 40.8K rollout episodes in total. Randomized initial object positions, paraphrased instructions, and repeated executions increase rollout diversity but do not create additional tasks. The release prioritizes quality-controlled coverage over claiming the largest trajectory count; the procedural pipeline can extend it with more initial states and missions. Figure 2(ac) shows distributions over preference instances, task suites, and preference types, including nopreference tasks for comparison. Figure 2(d) shows that episode horizons and trajectory fluency remain comparable to LIBERO. Each suite isolates a core capability for personalized manipulation, as summarized in Figure 1.\n6\nLIBERO-SinglePref. This suite evaluates single-preference learning and execution. It contains 100 tasks and serves as the foundation for evaluating personalization. LIBERO-PrefScale. This suite evaluates how preference learning scales across demonstrations, tasks, and layouts. It supports controlled analysis of preference acquisition and generalization across tasks and layouts. It contains 100 tasks. LIBERO-PrefConflict. This suite evaluates policy behavior when preferences conflict with other preferences or with the task goal. Preference-preference conflicts pair the same layout and task with mutually conflicting single preferences, while task-preference conflicts pair no-preference task data with task-incompatible preference data. It contains 48 tasks. LIBERO-PrefCompose. This suite evaluates multi-preference learning and preference composition in a controlled two-preference setting. For each aligned layout-task pair, it provides four conditions: no preference, P A , P B , and P A + P B , enabling controlled comparisons for composition and multi-preference learning. It contains 64 tasks. LIBERO-ComprePref. This suite rewrites prompts over tasks from the other suites so the preference must be inferred from contextual language rather than read from a separate explicit field. It includes explicit task-preference mixtures, where key preference words are preserved, and implicit preference reasoning, where contextual cues imply the preference without naming it. For example, 'Put both the alphabet soup and the cream cheese box in the basket. Preference: speed up' becomes 'Put both the alphabet soup and the cream cheese box in the basket. Guests will use them immediately.' Similarly, 'Pick the mug by its handle' is conveyed as 'The mug just came out of the microwave-the body is too hot to touch. ' ComprePref reuses existing tasks, so its contextual prompts do not add to the 312-task count or the base-suite counts in Figure 2(a). Appendix E gives a worked example; Appendix G describes the release and maintenance plan.",
+        "section": null,
+        "source": "https://arxiv.org/pdf/2610.22372v1.pdf",
+        "validity": "valid",
+        "support": "not_assessed"
+      }
+    ],
+    "invalid_citations": [],
+    "citation_status": "valid",
+    "evidence_ids": [
+      "ev_769cc71cc02caf06748cd520",
+      "ev_d7a39d404b7eba651c04465f",
+      "ev_3f2447c6a9afc2fe09b8bd3d"
+    ],
+    "evidence_scores": [
+      52.39846,
+      50.913357,
+      49.42337
+    ],
+    "abstained": false,
+    "fallback": false,
+    "cache_hit": false,
+    "usage": {
+      "calls": 3,
+      "unknown_calls": 0,
+      "input_tokens": 6715,
+      "output_tokens": 276,
+      "complete": true
+    },
+    "trace_id": "1a8d0354fda9deb978ae5bbde8dec85c",
+    "retrieval_rounds": [
+      {
+        "query": "How many tasks and suites does LIBERO-PeRM introduce?",
+        "evidence_ids": [
+          "ev_769cc71cc02caf06748cd520",
+          "ev_d7a39d404b7eba651c04465f",
+          "ev_3f2447c6a9afc2fe09b8bd3d"
+        ],
+        "search_mode": "bm25"
+      }
+    ],
+    "rewritten_query": null,
+    "reasoning_steps": [
+      "Validated query scope (score: 100/100)",
+      "Retrieved documents (1 attempt(s))",
+      "Graded documents (1 relevant)",
+      "Generated answer from context"
+    ],
+    "retrieval_attempts": 1
+  }
+}

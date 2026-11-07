@@ -1,0 +1,11 @@
+{
+  "passed": 5,
+  "checks": [
+    "blank question rejected",
+    "provisional streaming state visible",
+    "final citation, excerpt, source link and support status visible",
+    "terminal error replaces prior answer",
+    "malformed stream shown as incomplete"
+  ],
+  "backend": "controlled local SSE fixture; no live generation"
+}

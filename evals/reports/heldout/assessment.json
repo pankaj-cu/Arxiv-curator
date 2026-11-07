@@ -1,0 +1,116 @@
+{
+  "status": "assumption-based pilot; semantic quality not certified",
+  "strategies": {
+    "agentic": {
+      "expected_questions": 10,
+      "attempted": 3,
+      "successful": 3,
+      "missing_question_ids": [
+        "q10",
+        "q12",
+        "q16",
+        "q20",
+        "q23",
+        "q26",
+        "q29"
+      ],
+      "failed_question_ids": [],
+      "execution_success_rate": 0.3,
+      "answerable_denominator": 8,
+      "retrieval_at_10": {
+        "mrr": 0.04285714285714286,
+        "recall": 0.25,
+        "ndcg": 0.09002326757098436
+      },
+      "non_abstaining_answers": 2,
+      "citation_identity_rate": 1.0,
+      "expected_absent_count": 2,
+      "attempted_absent_count": 0,
+      "absent_abstention_rate": 0.0,
+      "gates": {
+        "execution": false,
+        "citation_identity": true,
+        "absent_abstention": false,
+        "mrr": false,
+        "recall": false,
+        "ndcg": false
+      },
+      "pilot_pass": false
+    },
+    "bm25": {
+      "expected_questions": 10,
+      "attempted": 4,
+      "successful": 4,
+      "missing_question_ids": [
+        "q12",
+        "q16",
+        "q20",
+        "q23",
+        "q26",
+        "q29"
+      ],
+      "failed_question_ids": [],
+      "execution_success_rate": 0.4,
+      "answerable_denominator": 8,
+      "retrieval_at_10": {
+        "mrr": 0.11875,
+        "recall": 0.375,
+        "ndcg": 0.18105738985992403
+      },
+      "non_abstaining_answers": 4,
+      "citation_identity_rate": 1.0,
+      "expected_absent_count": 2,
+      "attempted_absent_count": 0,
+      "absent_abstention_rate": 0.0,
+      "gates": {
+        "execution": false,
+        "citation_identity": true,
+        "absent_abstention": false,
+        "mrr": false,
+        "recall": false,
+        "ndcg": false
+      },
+      "pilot_pass": false
+    },
+    "hybrid": {
+      "expected_questions": 10,
+      "attempted": 4,
+      "successful": 3,
+      "missing_question_ids": [
+        "q12",
+        "q16",
+        "q20",
+        "q23",
+        "q26",
+        "q29"
+      ],
+      "failed_question_ids": [
+        "q10"
+      ],
+      "execution_success_rate": 0.3,
+      "answerable_denominator": 8,
+      "retrieval_at_10": {
+        "mrr": 0.04285714285714286,
+        "recall": 0.25,
+        "ndcg": 0.09002326757098436
+      },
+      "non_abstaining_answers": 2,
+      "citation_identity_rate": 1.0,
+      "expected_absent_count": 2,
+      "attempted_absent_count": 0,
+      "absent_abstention_rate": 0.0,
+      "gates": {
+        "execution": false,
+        "citation_identity": true,
+        "absent_abstention": false,
+        "mrr": false,
+        "recall": false,
+        "ndcg": false
+      },
+      "pilot_pass": false
+    }
+  },
+  "pilot_pass": false,
+  "semantic_quality": null,
+  "note": "Missing or failed executions score zero retrieval and failure against the full planned denominator. Citation identity is not claim support. No retries are collapsed."
+}

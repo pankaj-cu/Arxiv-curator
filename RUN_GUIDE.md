@@ -121,3 +121,7 @@ Open Gradio and ask about an indexed paper. During streaming, citations are prov
 If only mounted Python source changed, apply it with `docker compose restart api gradio telegram`; no image rebuild is required. Dependency or Dockerfile changes still need `./scripts/start.sh --build`.
 
 For evaluation commands, quota/cost controls, the local frozen corpus, and performance reproduction, follow [evals/README.md](evals/README.md). Provider evaluation is an explicit paid operation; offline tests use mocked dependencies. Raw corpus/runs stay local and ignored by Git. A fresh clone requires the matching corpus artifact or new labels for its own snapshot.
+
+## Browser regression check
+
+With Docker, Node.js, browser prerequisites, and the existing app image available, run `./scripts/test-browser.sh`. It launches a temporary Gradio instance with a controlled backend, verifies streaming/citations/errors, and removes its container afterward. It makes no provider calls. See [browser setup and scope](tests/browser/README.md).

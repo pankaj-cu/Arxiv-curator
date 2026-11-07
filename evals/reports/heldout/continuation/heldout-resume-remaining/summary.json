@@ -1,0 +1,125 @@
+{
+  "corpus_version": "772b8bada459bec1b729d3efbe66b814ef5f4c7b83f371591a1e1c5a55536be7",
+  "model": "gemini-3.5-flash-lite",
+  "python": "3.12.15",
+  "prompt_revision": "cd5efb6e839b2ef981d45cf54e6639fe20a7e58526e003151230d4df6acca2db",
+  "dataset_sha256": "f3e8d4217bbd22886fc764b4f4c59add1058849c4000b3d1ed1b1e06ee011570",
+  "model_call_upper_bound": 42,
+  "output_token_cap_per_call": 2048,
+  "git_commit": "14f0c74413cd4a779bcac851c732d4ad1a594c06",
+  "stopped_reason": "live_failure",
+  "split": "heldout",
+  "provisional": true,
+  "question_count": 6,
+  "strategies": {
+    "bm25": {
+      "attempts": 6,
+      "failures": 1,
+      "latency_p50_seconds": 1.6014183730003424,
+      "latency_p95_seconds": 2.137825169600182,
+      "latency_sample_count": 5,
+      "small_sample": true,
+      "retrieval": {
+        "1": {
+          "answerable_count": 4,
+          "mrr": 0.25,
+          "recall": 0.125,
+          "ndcg": 0.25
+        },
+        "3": {
+          "answerable_count": 4,
+          "mrr": 0.3333333333333333,
+          "recall": 0.375,
+          "ndcg": 0.2782867981913646
+        },
+        "5": {
+          "answerable_count": 4,
+          "mrr": 0.3333333333333333,
+          "recall": 0.375,
+          "ndcg": 0.2782867981913646
+        },
+        "10": {
+          "answerable_count": 4,
+          "mrr": 0.3611111111111111,
+          "recall": 0.75,
+          "ndcg": 0.39785411880337185
+        }
+      }
+    },
+    "hybrid": {
+      "attempts": 5,
+      "failures": 0,
+      "latency_p50_seconds": 2.163024473000405,
+      "latency_p95_seconds": 2.4930372762013575,
+      "latency_sample_count": 5,
+      "small_sample": true,
+      "retrieval": {
+        "1": {
+          "answerable_count": 4,
+          "mrr": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0
+        },
+        "3": {
+          "answerable_count": 4,
+          "mrr": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0
+        },
+        "5": {
+          "answerable_count": 4,
+          "mrr": 0.1,
+          "recall": 0.375,
+          "ndcg": 0.15601263000095947
+        },
+        "10": {
+          "answerable_count": 4,
+          "mrr": 0.13125,
+          "recall": 0.75,
+          "ndcg": 0.2894807084019327
+        }
+      }
+    },
+    "agentic": {
+      "attempts": 5,
+      "failures": 0,
+      "latency_p50_seconds": 6.1224052800007485,
+      "latency_p95_seconds": 7.723487550800564,
+      "latency_sample_count": 5,
+      "small_sample": true,
+      "retrieval": {
+        "1": {
+          "answerable_count": 4,
+          "mrr": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0
+        },
+        "3": {
+          "answerable_count": 4,
+          "mrr": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0
+        },
+        "5": {
+          "answerable_count": 4,
+          "mrr": 0.1,
+          "recall": 0.375,
+          "ndcg": 0.15601263000095947
+        },
+        "10": {
+          "answerable_count": 4,
+          "mrr": 0.13125,
+          "recall": 0.75,
+          "ndcg": 0.2894807084019327
+        }
+      }
+    }
+  },
+  "quality": "awaiting human review",
+  "estimated_token_rates_per_million": {
+    "input": null,
+    "output": null
+  },
+  "cost_scope": "generation tokens only; embedding and infrastructure costs not included",
+  "retrieval_note": "Unjudged results get zero gain for this provisional calculation; partial labels can underestimate recall/relevance."
+}

@@ -1,0 +1,14 @@
+{
+  "paper": {
+    "arxiv_id": "2611.08472v1",
+    "title": "XStack: A Benchmark for ML Repo Migration",
+    "pdf_processed": true,
+    "text_length": 72018,
+    "parser_used": "docling"
+  },
+  "searchable_chunks": 30,
+  "embedding_dimensions": 1024,
+  "keyword_query_found_paper": true,
+  "evidence_present": true,
+  "preflight_download_reused_by_dag": true
+}

@@ -1,0 +1,12 @@
+{
+  "checked_at_utc": "2026-11-06T17:32:25.732571+00:00",
+  "bot_username": "my_arxiv_xyz_bot",
+  "enabled": true,
+  "token_valid": true,
+  "webhook_configured": false,
+  "poller_started": true,
+  "polling_conflict": false,
+  "state": "awaiting user-originated Telegram test messages",
+  "recent_bot_api_calls": [],
+  "delivery_confirmed": false
+}

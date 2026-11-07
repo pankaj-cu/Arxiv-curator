@@ -1,0 +1,15 @@
+{
+  "papers_before": 47,
+  "papers_after": 48,
+  "new_papers": [
+    {
+      "arxiv_id": "2611.08483v1",
+      "title": "SwarmEvolve: Latent Agent Swarms for Evolutionary Discovery and Optimization",
+      "pdf_processed": false,
+      "text_length": null,
+      "parser_used": null,
+      "searchable_chunks": 0,
+      "has_embeddings": false
+    }
+  ]
+}

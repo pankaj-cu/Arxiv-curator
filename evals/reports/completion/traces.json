@@ -1,0 +1,22 @@
+{
+  "first_answer": {
+    "http_status": 200,
+    "trace_id": "028c2d4469679440c929d840fbeb9f9a",
+    "observations": 1
+  },
+  "repeated_answer": {
+    "http_status": 200,
+    "trace_id": "4735a0ee556d899918c016f79e4ca37f",
+    "observations": 1
+  },
+  "stream": {
+    "http_status": 200,
+    "trace_id": "65c352e26a1eaa1aa72a070be2c0e602",
+    "observations": 1
+  },
+  "agent": {
+    "http_status": 200,
+    "trace_id": "1a8d0354fda9deb978ae5bbde8dec85c",
+    "observations": 22
+  }
+}

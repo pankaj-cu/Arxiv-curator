@@ -1,0 +1,12 @@
+{
+  "date_ist": "2026-11-07",
+  "base_commit": "14f0c74413cd4a779bcac851c732d4ad1a594c06",
+  "working_tree_modified": true,
+  "application_source_sha256": {
+    "src/services/gemini/client.py": "d77e65867d3baa9b5945884fdb68226a5345797961b1e5eb066743c24ec52640",
+    "src/services/agents/prompts.py": "61e065ca0bced3a1903300c347e6d17a233989ac885e6a1949aaeb0eac00a45d",
+    "src/services/gemini/prompts/rag_system.txt": "f8ffcf232c6646e9d725f6c991da10de83f89ab758b635c4de7c32740d47f447"
+  },
+  "policy_sha256": "624041c2f8cc247acf99bcb78e9346abdf3124c346cfd150bafdac97be0003fa",
+  "scope": "Four outstanding cases only; two retests plus two first attempts. No prompt/retrieval tuning or model change."
+}

@@ -1,0 +1,43 @@
+{
+  "status": "assumption-based pilot, not human-certified acceptance",
+  "review_assumption": "User instructed: assume human review done. Existing labels remain unchanged and marked draft; no reviewer or claim judgments fabricated.",
+  "implementation_commit": "14f0c74413cd4a779bcac851c732d4ad1a594c06",
+  "questions_sha256": "f3e8d4217bbd22886fc764b4f4c59add1058849c4000b3d1ed1b1e06ee011570",
+  "corpus_version": "772b8bada459bec1b729d3efbe66b814ef5f4c7b83f371591a1e1c5a55536be7",
+  "selected_before_heldout": true,
+  "execution_success_rate_min": 1.0,
+  "non_abstaining_citation_validity_min": 1.0,
+  "expected_absent_abstention_rate_min": 1.0,
+  "retrieval_reference_floors": {
+    "agentic": {
+      "answerable_count": 16,
+      "mrr": 0.1407986111111111,
+      "recall": 0.5625,
+      "ndcg": 0.23909479510484663
+    },
+    "bm25": {
+      "answerable_count": 16,
+      "mrr": 0.30572916666666666,
+      "recall": 0.53125,
+      "ndcg": 0.3526145675506148
+    },
+    "hybrid": {
+      "answerable_count": 16,
+      "mrr": 0.1407986111111111,
+      "recall": 0.5625,
+      "ndcg": 0.23909479510484663
+    }
+  },
+  "retrieval_policy": "Each strategy must meet its own development MRR/Recall/nDCG@10 to pass this descriptive no-regression screen. Different question samples and partial qrels prevent statistical or production quality claims.",
+  "semantic_quality": "Cannot infer human fact/claim counts from review assumption; correctness, faithfulness, support and completeness remain unknown.",
+  "latency_policy": "Record all attempts; fewer than 100 samples is not a reliable p95 acceptance estimate.",
+  "cost_policy": "Unknown without verified price rates and complete usage.",
+  "live_budget": {
+    "question_count": 10,
+    "model_call_upper_bound": 70,
+    "max_seconds_between_requests": 300,
+    "per_request_timeout_seconds": 90,
+    "stop_on_first_live_failure": true
+  },
+  "heldout_policy": "One pass, no tuning or retries on held-out failures. This split is consumed after execution; later tuning requires a new holdout."
+}

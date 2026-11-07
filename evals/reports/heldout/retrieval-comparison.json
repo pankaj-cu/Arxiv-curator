@@ -1,0 +1,84 @@
+{
+  "provisional": true,
+  "corpus_version": "772b8bada459bec1b729d3efbe66b814ef5f4c7b83f371591a1e1c5a55536be7",
+  "quality": "Awaiting human review; citation identity does not establish claim support",
+  "attempts": 20,
+  "strategies": {
+    "bm25": {
+      "questions": 10,
+      "attempts": 10,
+      "failed_attempts": 0,
+      "final_failures": 0,
+      "unanswerable_questions": 2,
+      "p50_seconds_all_attempts": 0.055472176000421314,
+      "p95_seconds_all_attempts": 0.09159063814954604,
+      "small_latency_sample": true,
+      "retrieval": {
+        "1": {
+          "answerable_count": 8,
+          "mrr": 0.125,
+          "recall": 0.0625,
+          "ndcg": 0.125
+        },
+        "3": {
+          "answerable_count": 8,
+          "mrr": 0.22916666666666666,
+          "recall": 0.3125,
+          "ndcg": 0.21800961829211446
+        },
+        "5": {
+          "answerable_count": 8,
+          "mrr": 0.28541666666666665,
+          "recall": 0.5625,
+          "ndcg": 0.32020078895560633
+        },
+        "10": {
+          "answerable_count": 8,
+          "mrr": 0.29930555555555555,
+          "recall": 0.75,
+          "ndcg": 0.37998444926160996
+        }
+      },
+      "cost_usd": null,
+      "citation_validity_rate": null
+    },
+    "hybrid": {
+      "questions": 10,
+      "attempts": 10,
+      "failed_attempts": 0,
+      "final_failures": 0,
+      "unanswerable_questions": 2,
+      "p50_seconds_all_attempts": 0.5660131545000695,
+      "p95_seconds_all_attempts": 0.6287823337996087,
+      "small_latency_sample": true,
+      "retrieval": {
+        "1": {
+          "answerable_count": 8,
+          "mrr": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0
+        },
+        "3": {
+          "answerable_count": 8,
+          "mrr": 0.0,
+          "recall": 0.0,
+          "ndcg": 0.0
+        },
+        "5": {
+          "answerable_count": 8,
+          "mrr": 0.07500000000000001,
+          "recall": 0.3125,
+          "ndcg": 0.12636291590479742
+        },
+        "10": {
+          "answerable_count": 8,
+          "mrr": 0.12098214285714286,
+          "recall": 0.75,
+          "ndcg": 0.2708967250616867
+        }
+      },
+      "cost_usd": null,
+      "citation_validity_rate": null
+    }
+  }
+}

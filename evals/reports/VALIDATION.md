@@ -1,6 +1,26 @@
-# Implementation validation — 6 November 2026
+# Implementation validation — updated 7 November 2026
 
 Implementation is exercised locally; final quality acceptance remains pending. These results are specific to this Codespace, its warmed search index, and current provider access.
+
+## Held-out execution complete — 7 November
+
+[Completed held-out report](heldout/completion-20261107/RESULTS.md): all 30 strategy/question combinations have successful latest results, with 32 total attempts retaining two earlier quota failures. Citation identity and both expected-absent questions pass across all strategies on latest results. Recall@10 is 0.75 for each strategy; MRR remains below the frozen development references, so overall pilot acceptance is not declared. User qualitative review is confirmed; numerical semantic scores remain uncomputed. The following sections retain the earlier history.
+
+## Real Telegram delivery verified
+
+The user sent the XStack question to the running Telegram bot and confirmed receipt of the answer, E1/E2 citation excerpts, PDF links, and the claim-support disclaimer. API access logs independently show Telegram-originated search and answer requests both returned HTTP 200. See [delivery evidence](telegram-delivery.json). The separate search reply was not supplied by the user, so only its backend execution is independently verified. Delivery success does not certify semantic claim support.
+
+## New-key continuation and broader coverage
+
+[Latest continuation](heldout/continuation/RESULTS.md): 16 additional generation cases completed before another 429; first-attempt totals are 26 successful, two failed, two unattempted. Five controlled Gradio browser checks passed, plus a read-only live corpus-list check. A fresh 22-page PDF was parsed into stored text and 30 embedded/indexed passages; two oversized PDFs were policy-skipped. All original failures and partial results remain retained.
+
+## Held-out pilot follow-up
+
+[Held-out pilot](heldout/RESULTS.md): full BM25/hybrid retrieval completed for 10 questions. Generation stopped on Gemini quota after 10 successes and one failure. Acceptance remains incomplete. A typed SDK rate-limit classification bug was found and fixed with offline regression tests. This pilot used the user's review assumption; it does not certify semantic support.
+
+## Latest follow-up
+
+[Automated follow-up](completion/CHECKPOINT.md): 169 local checks passed again; both GitHub CI jobs passed; all 20 development agent questions now have successful latest attempts. Three failed agent attempts remain in the combined history, including an unexplained grading failure. Human quality review and held-out final acceptance are deferred by the user. The sections below preserve the earlier measurements and run history.
 
 ## Verification
 

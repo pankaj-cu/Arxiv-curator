@@ -1,0 +1,9 @@
+{
+  "commit": "14f0c74413cd4a779bcac851c732d4ad1a594c06",
+  "url": "https://github.com/pankaj-cu/Arxiv-curator/actions/runs/42249696809",
+  "conclusion": "success",
+  "jobs": {
+    "test": "success",
+    "search-integration": "success"
+  }
+}

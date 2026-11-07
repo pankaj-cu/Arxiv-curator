@@ -9,7 +9,7 @@ Use the running API image to avoid another full Python installation on the Codes
 ./scripts/test-container.sh --ingestion -q
 ```
 
-The first run installs a small test toolset in `/tmp` inside each existing image. The API suite excludes two PDF/metadata test modules that require ingestion-only dependencies; the second command runs those modules in Airflow's image. Offline tests reject real network connections. CI runs the API/unit suite and an isolated OpenSearch integration job. CI has been added locally; its GitHub execution remains to be confirmed after pushing.
+The first run installs a small test toolset in `/tmp` inside each existing image. The API suite excludes two PDF/metadata test modules that require ingestion-only dependencies; the second command runs those modules in Airflow's image. Offline tests reject real network connections. CI runs the API/unit suite and an isolated OpenSearch integration job. Both jobs passed on pushed commit `14f0c74`; see [the automated follow-up](reports/completion/CHECKPOINT.md).
 
 For a supported Python 3.12 environment outside Docker:
 
@@ -51,7 +51,7 @@ There are 20 development and 10 held-out questions. All labels are drafts with *
 
 Read the generated worksheet alongside `questions.jsonl`. Verify required facts, add all relevant passages and grades, check absent-question rationales, and record `reviewer` plus `review_status: approved` only after human review. See [REVIEW.md](REVIEW.md). The local worksheet already prepared for this Codespace is `evals/local/REVIEW_WORKSHEET.md`.
 
-Keep held-out cases out of tuning. The existing split keeps direct paraphrase pairs together where applicable; different questions can share a paper. Final held-out evaluation has not been run. Set and record numerical acceptance thresholds from reviewed development results before that final run.
+Keep held-out cases out of tuning. The existing split keeps direct paraphrase pairs together where applicable; different questions can share a paper. A subsequent assumption-based held-out pilot has now been run: retrieval completed, while generation stopped on a quota error. See [held-out results](reports/heldout/RESULTS.md). The split is consumed; do not describe it as untouched. Set and record numerical acceptance thresholds from reviewed development results before that final run.
 
 ## 4. Compare retrieval on the fixed corpus
 
@@ -77,7 +77,7 @@ MRR uses the first grade-positive result; recall uses all positive judged IDs. n
 
 Generation is sequential, limited to 2,048 output tokens per call, with no SDK retries. Each request has a 90-second deadline. An agent can make up to five model calls with two retrieval attempts. `--max-live-calls` checks this conservative upper bound before starting. The run stops after a generation/agent failure and saves partial results. Its runtime budget is checked between requests, so a final in-flight request can extend beyond that budget by its request deadline. Rate limits and failed calls are real outcomes, not zero-cost successes.
 
-The recorded longer agent run hit both a server error and a later 429. Paid testing stopped; five development questions remain unattempted and one has an unresolved failed final attempt in the comparison. Complete those later within your key's quota, retaining the original failures. Do not run repeated retries to force a clean report.
+The initial longer agent run hit a server error and a later 429. The follow-up completed all 20 development questions with successful latest attempts, retaining three failures across 23 total agent attempts. A q30 grading failure remains unexplained; its diagnostic rerun succeeded through a different guardrail path. See [the combined follow-up report](reports/completion/CHECKPOINT.md). Human quality review and held-out final evaluation are deferred; these execution results do not establish answer quality. Do not repeat retries to force a clean report.
 
 Agent output includes every retrieval round and ordered final context. Final-context top-k metrics and cumulative evidence coverage are separate. Model usage includes guardrail, grading, rewriting, and answer calls where reported. Failed calls with missing usage remain unknown. Add `--input-rate` and `--output-rate` as dollars per million tokens using your current provider pricing if you want a generation-token cost estimate; embeddings and infrastructure are outside that estimate.
 
@@ -124,3 +124,17 @@ Redis uses async I/O, no retries, a connection pool capped at 20, and socket/con
 The matrix launches temporary local probe servers with one/two workers on ports 8021/8022; it stops them afterward. It measures blocking versus offloaded 50 ms dependencies and real BM25 retrieval against the frozen index. There are two trials, 100 completions per cell, at concurrency 1/2/4/8. It does not change the real API worker count or invoke Gemini. The load generator is closed-loop: latency includes server queueing, but excludes time before a client worker starts a request. Each trial stores p50/p95, throughput, errors, controlled event-loop lag, and sampled per-worker CPU/max RSS. Individual worker samples are not whole-stack resource totals.
 
 The live smoke invokes the normal API/cache/SSE/agent paths with a small number of calls; its timings are examples, not statistically reliable latency percentiles. Run it only after provider quota is available. Inspect its trace IDs in Langfuse. See [reports/VALIDATION.md](reports/VALIDATION.md) for recorded conditions, results, and remaining acceptance work.
+
+## 8. Assess the held-out pilot without provider calls
+
+The predeclared policy, incomplete live run, full retrieval results, and assessment are in [reports/heldout/RESULTS.md](reports/heldout/RESULTS.md). `python3 -m evals.acceptance` recomputes the policy screen from those artifacts, rejects duplicate/non-held-out attempts and corpus mismatches, checks the frozen dataset checksum, and counts missing/failed cases against the planned denominator. It does not invent semantic quality scores. Overall acceptance is not passed while generation remains incomplete.
+
+## 9. Browser coverage and key-rotation continuation
+
+Run `./scripts/test-browser.sh` to exercise the real Gradio browser journey with a controlled local backend. See [browser prerequisites and scope](../tests/browser/README.md). The fixture uses no `.env` credentials, sends no provider requests, and is cleaned up on exit.
+
+[Continuation results](reports/heldout/continuation/RESULTS.md) preserve the new-key run separately: 16 additional cases completed, a further 429 stopped generation, and combined first-attempt coverage reached 26 successes, two failures, and two unattempted cases. The new key was verified but did not remove the observed quota constraint. Do not rerun the held-out suite wholesale or hide the earlier failures.
+
+## 10. Completed held-out execution
+
+The [7 November completion report](reports/heldout/completion-20261107/RESULTS.md) supersedes the earlier quota-limited coverage: all 30 combinations now have successful latest results. Full history retains 32 attempts including two failures; the separate latest-result view contains 30 rows. The pilot still falls below its development MRR references, and semantic scores are not fabricated from the user's qualitative confirmation. Recompute the offline policy screen with `evals.acceptance` using the report's exact command; do not rerun providers to regenerate reports.

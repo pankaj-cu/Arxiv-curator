@@ -1,0 +1,100 @@
+{
+  "status": "assumption-based pilot; semantic quality not certified",
+  "strategies": {
+    "agentic": {
+      "expected_questions": 10,
+      "attempted": 10,
+      "successful": 10,
+      "missing_question_ids": [],
+      "failed_question_ids": [],
+      "execution_success_rate": 1.0,
+      "answerable_denominator": 8,
+      "retrieval_at_10": {
+        "mrr": 0.12098214285714286,
+        "recall": 0.75,
+        "ndcg": 0.2708967250616867
+      },
+      "non_abstaining_answers": 6,
+      "citation_identity_rate": 1.0,
+      "expected_absent_count": 2,
+      "attempted_absent_count": 2,
+      "absent_abstention_rate": 1.0,
+      "gates": {
+        "execution": true,
+        "citation_identity": true,
+        "absent_abstention": true,
+        "mrr": false,
+        "recall": true,
+        "ndcg": true
+      },
+      "pilot_pass": false
+    },
+    "bm25": {
+      "expected_questions": 10,
+      "attempted": 10,
+      "successful": 10,
+      "missing_question_ids": [],
+      "failed_question_ids": [],
+      "execution_success_rate": 1.0,
+      "answerable_denominator": 8,
+      "retrieval_at_10": {
+        "mrr": 0.29930555555555555,
+        "recall": 0.75,
+        "ndcg": 0.37998444926160996
+      },
+      "non_abstaining_answers": 7,
+      "citation_identity_rate": 1.0,
+      "expected_absent_count": 2,
+      "attempted_absent_count": 2,
+      "absent_abstention_rate": 1.0,
+      "gates": {
+        "execution": true,
+        "citation_identity": true,
+        "absent_abstention": true,
+        "mrr": false,
+        "recall": true,
+        "ndcg": true
+      },
+      "pilot_pass": false
+    },
+    "hybrid": {
+      "expected_questions": 10,
+      "attempted": 10,
+      "successful": 10,
+      "missing_question_ids": [],
+      "failed_question_ids": [],
+      "execution_success_rate": 1.0,
+      "answerable_denominator": 8,
+      "retrieval_at_10": {
+        "mrr": 0.12098214285714286,
+        "recall": 0.75,
+        "ndcg": 0.2708967250616867
+      },
+      "non_abstaining_answers": 5,
+      "citation_identity_rate": 1.0,
+      "expected_absent_count": 2,
+      "attempted_absent_count": 2,
+      "absent_abstention_rate": 1.0,
+      "gates": {
+        "execution": true,
+        "citation_identity": true,
+        "absent_abstention": true,
+        "mrr": false,
+        "recall": true,
+        "ndcg": true
+      },
+      "pilot_pass": false
+    }
+  },
+  "pilot_pass": false,
+  "semantic_quality": null,
+  "note": "Policy screen uses explicitly selected latest results. All 32 attempts, including two prior quota failures, are retained in all-attempts.jsonl. This is not a perfect first-attempt run. Citation identity is not claim support.",
+  "attempt_accounting": {
+    "view": "latest attempt per question/strategy",
+    "full_history": "all-attempts.jsonl",
+    "total_attempts": 32,
+    "historical_failures": 2,
+    "latest_successes": 30,
+    "latest_failures": 0
+  }
+}

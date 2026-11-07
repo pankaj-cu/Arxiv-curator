@@ -1,0 +1,37 @@
+{
+  "checked_at_utc": "2026-11-06T17:32:25.732571+00:00",
+  "bot_username": "my_arxiv_xyz_bot",
+  "enabled": true,
+  "token_valid": true,
+  "webhook_configured": false,
+  "poller_started": true,
+  "polling_conflict": false,
+  "state": "real Telegram answer delivery confirmed by user",
+  "recent_bot_api_calls": [
+    {
+      "method": "POST",
+      "path": "/api/v1/hybrid-search/",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/ask",
+      "status": 200
+    }
+  ],
+  "delivery_confirmed": true,
+  "user_confirmation": {
+    "question": "What is the main contribution of XStack: A Benchmark for ML Repo Migration?",
+    "answer_received": true,
+    "citation_labels": [
+      "E2",
+      "E1"
+    ],
+    "paper_id": "2611.08472v1",
+    "excerpts_received": true,
+    "source_links_received": true,
+    "support_disclaimer_received": true
+  },
+  "search_reply_confirmed": false,
+  "search_note": "The user supplied the /ask reply; no separate /search reply was provided."
+}

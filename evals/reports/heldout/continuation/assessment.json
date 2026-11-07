@@ -1,0 +1,100 @@
+{
+  "status": "assumption-based pilot; semantic quality not certified",
+  "strategies": {
+    "agentic": {
+      "expected_questions": 10,
+      "attempted": 9,
+      "successful": 9,
+      "missing_question_ids": [
+        "q29"
+      ],
+      "failed_question_ids": [],
+      "execution_success_rate": 0.9,
+      "answerable_denominator": 8,
+      "retrieval_at_10": {
+        "mrr": 0.12098214285714286,
+        "recall": 0.75,
+        "ndcg": 0.2708967250616867
+      },
+      "non_abstaining_answers": 6,
+      "citation_identity_rate": 1.0,
+      "expected_absent_count": 2,
+      "attempted_absent_count": 1,
+      "absent_abstention_rate": 0.5,
+      "gates": {
+        "execution": false,
+        "citation_identity": true,
+        "absent_abstention": false,
+        "mrr": false,
+        "recall": true,
+        "ndcg": true
+      },
+      "pilot_pass": false
+    },
+    "bm25": {
+      "expected_questions": 10,
+      "attempted": 10,
+      "successful": 9,
+      "missing_question_ids": [],
+      "failed_question_ids": [
+        "q29"
+      ],
+      "execution_success_rate": 0.9,
+      "answerable_denominator": 8,
+      "retrieval_at_10": {
+        "mrr": 0.29930555555555555,
+        "recall": 0.75,
+        "ndcg": 0.37998444926160996
+      },
+      "non_abstaining_answers": 7,
+      "citation_identity_rate": 1.0,
+      "expected_absent_count": 2,
+      "attempted_absent_count": 2,
+      "absent_abstention_rate": 0.5,
+      "gates": {
+        "execution": false,
+        "citation_identity": true,
+        "absent_abstention": false,
+        "mrr": false,
+        "recall": true,
+        "ndcg": true
+      },
+      "pilot_pass": false
+    },
+    "hybrid": {
+      "expected_questions": 10,
+      "attempted": 9,
+      "successful": 8,
+      "missing_question_ids": [
+        "q29"
+      ],
+      "failed_question_ids": [
+        "q10"
+      ],
+      "execution_success_rate": 0.8,
+      "answerable_denominator": 8,
+      "retrieval_at_10": {
+        "mrr": 0.10848214285714286,
+        "recall": 0.625,
+        "ndcg": 0.2347636217719507
+      },
+      "non_abstaining_answers": 4,
+      "citation_identity_rate": 1.0,
+      "expected_absent_count": 2,
+      "attempted_absent_count": 1,
+      "absent_abstention_rate": 0.5,
+      "gates": {
+        "execution": false,
+        "citation_identity": true,
+        "absent_abstention": false,
+        "mrr": false,
+        "recall": true,
+        "ndcg": false
+      },
+      "pilot_pass": false
+    }
+  },
+  "pilot_pass": false,
+  "semantic_quality": null,
+  "note": "Missing or failed executions score zero retrieval and failure against the full planned denominator. Citation identity is not claim support. No retries are collapsed."
+}
