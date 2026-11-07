@@ -6,6 +6,7 @@ from functools import lru_cache
 from typing import Any, Dict, List, Optional
 
 import httpx
+from langchain_core.exceptions import ModelRateLimitError
 from langchain_google_genai import ChatGoogleGenerativeAI
 from src.config import Settings
 from src.exceptions import GeminiException
@@ -16,7 +17,11 @@ logger = logging.getLogger(__name__)
 
 def generation_error(exc):
     """Retain a numeric provider status without exposing request details or keys."""
-    status = getattr(exc, "provider_status", None) or getattr(exc, "code", None)
+    # LangChain's typed rate-limit wrapper need not retain the SDK's numeric code.
+    status = (
+        429 if isinstance(exc, ModelRateLimitError) else (getattr(exc, "provider_status", None) or getattr(exc, "code", None))
+    )
+    logger.warning("Generation failure classified (%s)", type(exc).__name__)
     return GeminiException("Generation service unavailable", provider_status=status if isinstance(status, int) else None)
 
 

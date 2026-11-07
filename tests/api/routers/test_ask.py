@@ -164,3 +164,24 @@ async def test_provider_status_is_reported_without_sensitive_details(client, ser
     rows = events(await client.post("/api/v1/stream", json=BODY))
     assert rows[-1]["provider_status"] == provider_status
     assert not any(r.get("done") for r in rows)
+
+
+async def test_sdk_rate_limit_maps_to_http_and_sse_429(client, services):
+    from langchain_google_genai.chat_models import GoogleRateLimitError
+    from src.services.gemini.client import generation_error
+
+    services.cache = AsyncMock()
+    services.cache.find_cached_response.return_value = None
+
+    async def fail(*args):
+        raise generation_error(GoogleRateLimitError("private provider details"))
+        yield {}
+
+    services.gemini.generate_stream = fail
+    response = await client.post("/api/v1/ask", json=BODY)
+    assert response.status_code == 429
+    assert "private" not in response.text
+    rows = events(await client.post("/api/v1/stream", json=BODY))
+    assert rows[-1]["provider_status"] == 429
+    assert not any(row.get("done") for row in rows)
+    services.cache.store_response.assert_not_awaited()
